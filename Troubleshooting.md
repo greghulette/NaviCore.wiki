@@ -16,7 +16,7 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 - Confirm the receiver's SBUS line is on **GPIO5**, with **common ground** and correct receiver power.
 - Run `#L09` — if `frames` isn't climbing and `fps` is 0, no frames are arriving (wiring, wrong pin, or receiver not outputting SBUS).
 - Make sure the radio is **bound** and actually transmitting, and that the model outputs SBUS (not just PWM/PPM).
-- `failsafe: YES` or `lost: YES` means frames are arriving but the link is unhealthy — check RF/binding.
+- `failsafe: YES` or `lost: YES` means frames are arriving but the link is unhealthy — check RF/binding. What the controller *does* in that state (freeze outputs, no dispatch) is covered in **[[Failsafe and Signal Loss]]**.
 - Use `#L13` to see the raw frame; header byte should be `0F`. A 25‑byte frame = SBUS‑16, 36‑byte = SBUS‑24.
 
 ## Buttons don't fire (or fire twice)

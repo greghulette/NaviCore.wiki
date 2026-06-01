@@ -24,6 +24,8 @@ If you can't tether the controller directly, the tool can bridge to it **through
 - Large `SET_CONFIG`/`GET_CONFIG` payloads are automatically fragmented to fit ESP‑NOW's ~250‑byte packets, so saving over the bridge is slower than USB but works.
 - **Firmware flashing is not available** over Via WCB — it needs a direct USB connection.
 
+See **[[Remote Management over WCB]]** for the complete walkthrough.
+
 ---
 
 ## The live monitor

@@ -86,6 +86,7 @@ A bitmask enabling per‑category `[DISPATCH]` log lines on the USB console (def
 ## Notes for scripting
 
 - One JSON object per line, `\n`‑terminated.
+- The full shape of the `data` object in `GET_CONFIG`/`SET_CONFIG` is documented in **[[Configuration Schema]]**.
 - `SET_CONFIG` payloads can be several KB; the firmware sizes its RX buffer for this, but if you bridge over WCB the tool fragments them for you.
 - Send a `PING` first — it also clears any stale calibration mute left by a crashed page.
 

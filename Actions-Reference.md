@@ -30,6 +30,8 @@ Drive a Pololu Maestro servo controller. Maestros are addressed by **logical slo
 
 Each slot also has a **Pololu device number (0–127)**, which **must match** the number set in Maestro Control Center on the physical unit. NaviCore always uses **Pololu protocol** (not compact), so multiple Maestros can share a bus and only the addressed device responds.
 
+> New to Maestros, or wiring more than one? See **[[Maestro Setup]]** for the full Control Center walkthrough, device-number setup, and a troubleshooting table.
+
 **Command forms:**
 
 | Command | Meaning |

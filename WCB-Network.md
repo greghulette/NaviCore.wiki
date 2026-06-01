@@ -52,6 +52,8 @@ NaviCore continuously broadcasts lightweight telemetry on the WCB network so the
 
 When you enable **Via WCB** in the tool (while tethered to *any* WCB), it relays `GET_CONFIG` / `SET_CONFIG` / `TRIGGER` / monitoring to the RC at device ID 20. Big config payloads are fragmented to fit ESP‑NOW packets. Firmware flashing still requires direct USB.
 
+> Full walkthrough — setup, what works vs. what needs USB, diff-saves, limits — on the **[[Remote Management over WCB]]** page.
+
 ---
 
 ## Status & liveness
