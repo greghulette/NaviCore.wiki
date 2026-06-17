@@ -3,6 +3,7 @@
 **[[Home]]**
 
 **Setup**
+- [[Setup Guide]] — start here
 - [[Hardware and Wiring]]
 - [[Flashing the Firmware]]
 - [[Transmitter Setup]]

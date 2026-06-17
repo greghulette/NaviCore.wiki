@@ -12,7 +12,7 @@ NaviCore exposes a newline‑delimited **JSON protocol** over its USB serial por
 |------|---------------|---------|
 | `PING` | `{"type":"PONG","version":"v0.2.0_…"}` | Liveness + firmware version. Also clears a stuck calibration mute. |
 | `GET_CONFIG` | `{"type":"CONFIG","data":{…}}` | Full configuration as JSON. |
-| `{"type":"SET_CONFIG","data":{…}}` | `{"type":"ACK","ok":true}` | Apply + persist config to NVS. Baud changes take effect live. |
+| `{"type":"SET_CONFIG","data":{…}}` | `{"type":"ACK","ok":true}` | Apply + persist config to `/config.json` on LittleFS. Baud changes take effect live. |
 | `{"type":"START_MONITOR"}` | `ACK`, then streams `PWM_UPDATE` | Begin live telemetry (~every 50 ms). |
 | `{"type":"STOP_MONITOR"}` | `{"type":"ACK","ok":true}` | Stop telemetry (also clears calibration mute). |
 | `{"type":"CALIB","on":true\|false}` | `{"type":"ACK","ok":true}` | Mute/unmute all action dispatch during calibration. |
@@ -86,7 +86,6 @@ A bitmask enabling per‑category `[DISPATCH]` log lines on the USB console (def
 ## Notes for scripting
 
 - One JSON object per line, `\n`‑terminated.
-- The full shape of the `data` object in `GET_CONFIG`/`SET_CONFIG` is documented in **[[Configuration Schema]]**.
 - `SET_CONFIG` payloads can be several KB; the firmware sizes its RX buffer for this, but if you bridge over WCB the tool fragments them for you.
 - Send a `PING` first — it also clears any stale calibration mute left by a crashed page.
 

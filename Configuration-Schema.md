@@ -12,7 +12,7 @@ This is the full structure of NaviCore's configuration object — the `data` pay
 {
   "txModel": 0,                 // 0 = Tandem X18, 1 = Twin X-Lite, 2 = Twin X20
   "threeAxisGimbals": false,    // X20 only: enables J5/J6 twist + stick-click slots 19/20
-  "tapWindowMs": 500,           // multi-tap detection window (ms)
+  "tapWindowMs": 500,           // multi-tap detection window (ms); values < 100 are clamped up to the 500 ms default
   "matrixChannel": 7,           // SBUS channel carrying the button matrix
   "matrixDebounceFrames": 1,    // 1-4; raise on a noisy analog matrix
   "funcBindings": { "mode": 4 },// which switch selects mode (index; 4 = SE by default)
@@ -92,7 +92,7 @@ Labels: `SA SB SC SD SE SF SG SH SI SJ`.
 
 ## `knobs{}` — analog sources
 
-Keyed by label: `S1 S2 LS RS MS J1 J2 J3 J4 J5 J6`. Each continuously maps its position to one or more outputs.
+Keyed by label: `S1 S2 LS RS S3 J1 J2 J3 J4 J5 J6`. Each continuously maps its position to one or more outputs.
 
 ```jsonc
 "S1": {

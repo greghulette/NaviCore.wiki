@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="500" viewBox="0 0 1180 500" role="img" aria-label="NaviCore button mapping model: mode by tap-count">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1626"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+    <linearGradient id="coreFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#163150"/><stop offset="1" stop-color="#0d2138"/></linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ff"/><stop offset="1" stop-color="#1547b0"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#5cb0ff"/></marker>
+  </defs>
+
+  <rect width="1180" height="500" rx="16" fill="url(#bg)"/>
+  <text x="40" y="50" font-size="24" fill="#eef1f5">How a button press resolves</text>
+  <text x="40" y="76" font-size="14" fill="#6c7686">one physical button = mode (1·2·3) × tap-count (1·2·3) = nine independent action lists</text>
+
+  <!-- top linear flow -->
+  <g>
+    <rect x="40" y="104" width="200" height="74" rx="11" fill="#121822" stroke="#2c3849"/>
+    <text x="140" y="138" text-anchor="middle" font-size="15" fill="#eef1f5">Press a button</text>
+    <text x="140" y="160" text-anchor="middle" font-size="12" fill="#8a93a1">matrix slot, e.g. B3</text>
+  </g>
+  <line x1="240" y1="141" x2="298" y2="141" stroke="#5cb0ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="300" y="104" width="220" height="74" rx="11" fill="#121822" stroke="#2c3849"/>
+    <text x="410" y="138" text-anchor="middle" font-size="15" fill="#eef1f5">in the current Mode</text>
+    <text x="410" y="160" text-anchor="middle" font-size="12" fill="#8a93a1">mode switch → 1 · 2 · 3</text>
+  </g>
+  <line x1="520" y1="141" x2="578" y2="141" stroke="#5cb0ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="580" y="104" width="240" height="74" rx="11" fill="#121822" stroke="#2c3849"/>
+    <text x="700" y="138" text-anchor="middle" font-size="15" fill="#eef1f5">tapped 1 / 2 / 3 ×</text>
+    <text x="700" y="160" text-anchor="middle" font-size="12" fill="#8a93a1">within the tap window (500 ms)</text>
+  </g>
+  <line x1="820" y1="141" x2="878" y2="141" stroke="#5cb0ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="880" y="104" width="260" height="74" rx="11" fill="url(#coreFill)" stroke="#2b86ff" stroke-width="1.5"/>
+    <text x="1010" y="138" text-anchor="middle" font-size="15" fill="#eaf6ff">fires one action list</text>
+    <text x="1010" y="160" text-anchor="middle" font-size="12" fill="#9cc6f5">up to 5 actions</text>
+  </g>
+
+  <!-- 3x3 grid -->
+  <text x="40" y="232" font-size="13" fill="#8a93a1">The nine slots for that one button (each is its own list of up to 5 actions):</text>
+
+  <text x="280" y="270" text-anchor="middle" font-size="13" fill="#5cb0ff">Single tap (t1)</text>
+  <text x="470" y="270" text-anchor="middle" font-size="13" fill="#5cb0ff">Double tap (t2)</text>
+  <text x="660" y="270" text-anchor="middle" font-size="13" fill="#5cb0ff">Triple tap (t3)</text>
+
+  <text x="60" y="312" font-size="14" fill="#cfe0f5">Mode 1</text>
+  <text x="60" y="372" font-size="14" fill="#cfe0f5">Mode 2</text>
+  <text x="60" y="432" font-size="14" fill="#cfe0f5">Mode 3</text>
+
+  <!-- row 1 -->
+  <rect x="190" y="284" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <rect x="380" y="284" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <rect x="570" y="284" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <!-- row 2 (highlight double-tap) -->
+  <rect x="190" y="344" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <rect x="380" y="344" width="180" height="44" rx="8" fill="url(#coreFill)" stroke="#2b86ff" stroke-width="1.5"/>
+  <text x="470" y="371" text-anchor="middle" font-size="12" fill="#eaf6ff">your double-tap actions</text>
+  <rect x="570" y="344" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <!-- row 3 -->
+  <rect x="190" y="404" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <rect x="380" y="404" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+  <rect x="570" y="404" width="180" height="44" rx="8" fill="#121822" stroke="#2c3849"/>
+
+  <!-- callout right -->
+  <rect x="800" y="284" width="340" height="164" rx="12" fill="#0d1420" stroke="#2c3849"/>
+  <text x="824" y="314" font-size="14" fill="#eef1f5">Each slot holds up to 5 actions:</text>
+  <text x="824" y="340" font-size="12.5" fill="#9bd0ff">WCB · Maestro · HCR · MP3 · Serial</text>
+  <line x1="824" y1="356" x2="1116" y2="356" stroke="#24486f" stroke-width="1"/>
+  <text x="824" y="380" font-size="12.5" fill="#8a93a1">Exclusive: only the matched tier fires.</text>
+  <text x="824" y="400" font-size="12.5" fill="#8a93a1">Cumulative: single → then double → triple.</text>
+  <text x="824" y="428" font-size="12.5" fill="#6c8db0">Test from the tool: Shift / Shift+Ctrl /</text>
+  <text x="824" y="444" font-size="12.5" fill="#6c8db0">Shift+Alt click = 1 / 2 / 3 taps.</text>
+
+  <text x="40" y="482" font-size="12" fill="#5d6573">Switches map per-position instead of per-tap; knobs/axes map their position continuously. Same idea: one control → its own action list.</text>
+</svg>

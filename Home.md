@@ -10,6 +10,8 @@
 
 ## Quick start
 
+> 🚀 **New build?** The **[[Setup Guide]]** is the full end‑to‑end walkthrough — flash → wire → transmitter → connect → calibrate → map → save → test. The four steps below are the short version.
+
 1. **Flash the firmware** to a WCB v3.2 board → [[Flashing the Firmware]]
 2. **Wire it up** — receiver SBUS in, Maestro / aux serial / SBUS passthrough out → [[Hardware and Wiring]]
 3. **Load the transmitter model** onto your FrSky radio → [[Transmitter Setup]]
@@ -21,6 +23,7 @@
 
 | Page | What's in it |
 |------|--------------|
+| [[Setup Guide]] | **Start here** — the full end‑to‑end walkthrough from bare board to configured droid |
 | [[Hardware and Wiring]] | Board, pin map, receiver/SBUS, Maestro bus, aux serial, power |
 | [[Flashing the Firmware]] | In‑browser flasher, Arduino IDE, CI builds, versioning |
 | [[Transmitter Setup]] | X18 / X20 / Twin X‑Lite, channel map, loading the model file |
@@ -42,7 +45,7 @@
 
 ![Signal flow](images/signal-flow.svg)
 
-The transmitter multiplexes its physical buttons onto a single SBUS channel (the **matrix channel**, default CH7) as discrete PWM bands, and its switches/knobs onto their own channels. NaviCore decodes each SBUS frame, figures out which button was pressed (and how many times — single/double/triple tap), which **mode** the mode‑switch is in (1/2/3), and fires the **actions** you mapped to that button‑in‑that‑mode. Actions go out to a local Maestro on a hardware UART, to remote Maestros/WCBs over ESP‑NOW, to an HCR vocalizer or MP3 trigger, or to a raw serial port. The whole mapping lives in the board's NVS and is edited entirely from the browser config tool.
+The transmitter multiplexes its physical buttons onto a single SBUS channel (the **matrix channel**, default CH7) as discrete PWM bands, and its switches/knobs onto their own channels. NaviCore decodes each SBUS frame, figures out which button was pressed (and how many times — single/double/triple tap), which **mode** the mode‑switch is in (1/2/3), and fires the **actions** you mapped to that button‑in‑that‑mode. Actions go out to a local Maestro on a hardware UART, to remote Maestros/WCBs over ESP‑NOW, to an HCR vocalizer or MP3 trigger, or to a raw serial port. The whole mapping lives in a single `/config.json` file on the board's LittleFS partition and is edited entirely from the browser config tool.
 
 ---
 

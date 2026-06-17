@@ -16,7 +16,7 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 - Confirm the receiver's SBUS line is on **GPIO5**, with **common ground** and correct receiver power.
 - Run `#L09` — if `frames` isn't climbing and `fps` is 0, no frames are arriving (wiring, wrong pin, or receiver not outputting SBUS).
 - Make sure the radio is **bound** and actually transmitting, and that the model outputs SBUS (not just PWM/PPM).
-- `failsafe: YES` or `lost: YES` means frames are arriving but the link is unhealthy — check RF/binding. What the controller *does* in that state (freeze outputs, no dispatch) is covered in **[[Failsafe and Signal Loss]]**.
+- `failsafe: YES` or `lost: YES` means frames are arriving but the link is unhealthy — check RF/binding.
 - Use `#L13` to see the raw frame; header byte should be `0F`. A 25‑byte frame = SBUS‑16, 36‑byte = SBUS‑24.
 
 ## Buttons don't fire (or fire twice)
@@ -52,7 +52,7 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 ## Remote Maestro / servo doesn't move
 
 - The Maestro **slot (1–8)** must be set to **Remote** in Config → Maestro, and the **device number** must match the unit's number in **Maestro Control Center**.
-- The receiving WCB must have **Kyber_Remote** enabled so it forwards the broadcast bytes to its Maestro port.
+- The receiving WCB must have **Kyber forwarding** enabled (`?KYBER,REMOTE`) **and a Maestro port configured** so it forwards the broadcast bytes to that port. Check with `?KYBER,LIST` (must not say "Not used") and `?MAESTRO`.
 - For a **local** Maestro: it's on Serial2 (GPIO6), and its baud must match **Config → Aux Serial → Maestro** (default 115200) — or set the Maestro to *Detect Baud Rate*.
 - Each Maestro on a shared bus needs a **unique** Pololu device number, or they'll collide.
 
@@ -72,8 +72,8 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 
 ## Recover a bad config / start fresh
 
-- **Config → Restore Defaults**, or send `RESET_DEFAULTS`.
-- For a deeper reset (corrupted NVS / partition trouble), use the flasher's **⚠ Full Wipe & Flash**, which erases NVS and rewrites everything. See [[Flashing the Firmware]].
+- **Config → Restore Defaults**, or send `RESET_DEFAULTS` — this is what actually clears the saved config, which now lives in `/config.json` on the LittleFS partition.
+- For a deeper reset (stale OTA/NVS state or partition trouble), use the flasher's **⚠ Full Wipe & Flash**, which erases NVS + OTA data and rewrites the firmware. Note it does **not** erase the LittleFS config partition, so follow it with **Restore Defaults** if you also want to clear the saved config. See [[Flashing the Firmware]].
 
 ---
 

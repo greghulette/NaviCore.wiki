@@ -6,7 +6,7 @@ NaviCore joins your **WCB** system over **ESP‑NOW** (no Wi‑Fi AP, no router 
 
 ## Credentials
 
-All four network values are stored in NVS and editable from **Config → WCB Network** in the tool. The compile‑time values in `wcb_config.h` are only the **factory defaults** for a fresh board.
+All four network values are stored in the config file (`/config.json` on LittleFS) and editable from **Config → WCB Network** in the tool. The compile‑time values in `wcb_config.h` are only the **factory defaults** for a fresh board.
 
 | Setting | What it is | How to find it |
 |---------|-----------|----------------|
@@ -22,13 +22,13 @@ All four network values are stored in NVS and editable from **Config → WCB Net
 
 By convention an RC controller claims **device ID 20** — the WCB "special‑peer" slot. This keeps IDs 1–19 free for regular WCBs and gives the config tool's **Via WCB** bridge a single, known target (it always addresses the RC at ID 20). The field is editable for unusual multi‑controller setups, but leave it at 20 unless you have a reason not to.
 
-> ⚠️ **WCB network changes require a reboot.** The WCB client initializes once at startup. Saving new credentials writes them to NVS, but the running radio keeps using the old values until the board restarts. The tool shows a "dirty / needs reboot" indicator to reflect this — use **REBOOT** (or power‑cycle) after changing them.
+> ⚠️ **WCB network changes require a reboot.** The WCB client initializes once at startup. Saving new credentials writes them to `/config.json` on LittleFS, but the running radio keeps using the old values until the board restarts. The tool shows a "dirty / needs reboot" indicator to reflect this — use **REBOOT** (or power‑cycle) after changing them.
 
 ---
 
 ## Remote Maestros
 
-Remote Maestro commands are **broadcast** on the Kyber path: NaviCore sends one packet, every WCB receives it, and any WCB configured with **Kyber_Remote** forwards the raw bytes to its local Maestro serial port. There's no per‑slot WCB/port routing to set up on the NaviCore side.
+Remote Maestro commands are **broadcast** on the Kyber path: NaviCore sends one packet, every WCB receives it, and any WCB that has **Kyber forwarding enabled** (`?KYBER,REMOTE`, or `?KYBER,LOCAL,S<port>`) **and a Maestro port configured** forwards the raw bytes to that Maestro serial port. Both are required on the receiving WCB — without them the broadcast is silently dropped. There's no per‑slot WCB/port routing to set up on the NaviCore side.
 
 Because it's a shared broadcast bus, **every Maestro must have a unique Pololu device number** (set in Maestro Control Center, and matched in the Maestro Locations panel). The device‑number filter is what stops every Maestro from reacting to every command. See [[Actions Reference]].
 
@@ -51,8 +51,6 @@ NaviCore continuously broadcasts lightweight telemetry on the WCB network so the
 - event‑driven **trigger** and **mode‑change** notices the instant they happen.
 
 When you enable **Via WCB** in the tool (while tethered to *any* WCB), it relays `GET_CONFIG` / `SET_CONFIG` / `TRIGGER` / monitoring to the RC at device ID 20. Big config payloads are fragmented to fit ESP‑NOW packets. Firmware flashing still requires direct USB.
-
-> Full walkthrough — setup, what works vs. what needs USB, diff-saves, limits — on the **[[Remote Management over WCB]]** page.
 
 ---
 

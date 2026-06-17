@@ -51,7 +51,9 @@ Then in NaviCore's **Maestro Locations** panel, set that slot's device number to
 
 ## Remote Maestros (over WCB)
 
-No wire from NaviCore. NaviCore broadcasts the Maestro bytes on the Kyber path; a WCB elsewhere with **Kyber_Remote** configured forwards them to the Maestro wired to *that* WCB. Set the slot to **Remote** and give it the right device number. See [[WCB Network]].
+No wire from NaviCore. NaviCore broadcasts the Maestro bytes on the Kyber path; a WCB elsewhere forwards them to the Maestro wired to *that* WCB. Set the slot to **Remote** and give it the right device number.
+
+For the bytes to actually reach servos, the **receiving WCB** needs two things: **(1) Kyber forwarding enabled** — `?KYBER,REMOTE` (forward broadcasts) or `?KYBER,LOCAL,S<port>` — **and (2) a Maestro port configured** on that WCB so it knows where to send the forwarded bytes. Miss either and the broadcast is silently dropped. See [[WCB Network]].
 
 ---
 
@@ -77,7 +79,7 @@ Knobs/sliders/gimbal axes can also drive a Maestro continuously (**Maestro Pass�
 | Symptom | Likely cause |
 |---------|--------------|
 | Nothing moves (local) | TX/RX swapped, no common GND, baud mismatch (set Maestro to 115200 or detect‑baud), or slot not set **Local**. |
-| Nothing moves (remote) | Receiving WCB lacks **Kyber_Remote**, wrong device number, or slot not set **Remote**. |
+| Nothing moves (remote) | Receiving WCB has no **Maestro port configured**, or Kyber forwarding isn't enabled on it (`?KYBER,REMOTE` / `?KYBER,LOCAL,S<port>`); wrong device number; or slot not set **Remote**. |
 | *Every* Maestro reacts to one command | Duplicate device numbers — give each a unique number in Control Center and match it in NaviCore. |
 | Servo jitters / wrong range | `setTarget` qus out of the servo's range; clamp `posMin`/`posMax` to a safe travel. |
 | Works on the bench, not in the droid | Power — servos can brown out the bus; give the Maestro its own servo‑power supply with shared ground. |

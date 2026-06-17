@@ -12,10 +12,10 @@ The config tool can flash a connected board directly over USB, pulling the lates
 2. Plug the board in over USB.
 3. Go to **Config → Firmware**.
 4. Choose one of:
-   - **⬆ Update Firmware** — routine update. Writes the bootloader, partition table, and app, but **never touches NVS**, so your saved configuration is preserved.
-   - **⚠ Full Wipe & Flash** — initial programming or recovery. Writes the same image **and erases NVS** (all saved settings) plus OTA data, returning the board to factory‑fresh. Use this the first time you program a new board, or to recover from a corrupted config.
+   - **⬆ Update Firmware** — routine update. Writes the bootloader, partition table, and app, but **never touches the data partitions** (the LittleFS `/config.json` store or NVS), so your saved configuration is preserved.
+   - **⚠ Full Wipe & Flash** — initial programming or recovery. Writes the same image **and erases NVS** (legacy/migration store) plus OTA data. Note: it does **not** erase the LittleFS partition, so the current `/config.json` survives — to clear a bad config use **Restore Defaults** (`RESET_DEFAULTS`) instead. Use Full Wipe the first time you program a new board, or to clear stale OTA/NVS state.
 
-Both modes write the same three regions (bootloader + partition table + app); the only difference is whether NVS/OTA data is also erased. The flasher **reuses the port you're already connected on** (no second port picker) and **reconnects to the board automatically** once it reboots — no need to re‑select the port afterward.
+Both modes write the same three regions (bootloader + partition table + app); the only difference is whether NVS + OTA data is also erased (neither mode touches the LittleFS config partition). The flasher **reuses the port you're already connected on** (no second port picker) and **reconnects to the board automatically** once it reboots — no need to re‑select the port afterward.
 
 The page fetches binaries from `main` by default. (Developers can target another branch by setting `localStorage.rc_fw_branch = '<branch>'` in DevTools.)
 
@@ -29,7 +29,8 @@ The page fetches binaries from `main` by default. (Developers can target another
 2. **Tools → Board →** *ESP32S3 Dev Module* (or your usual WCB v3.2 board definition).
 3. **Tools → Partition Scheme →** *Minimal SPIFFS (1.9 MB APP with OTA / 190 KB SPIFFS)*.
 4. **Tools → USB CDC On Boot → Enabled** (so `Serial` is native USB‑CDC; the firmware relies on this for the SBUS‑out UART allocation).
-5. **Sketch → Upload**, or **Export Compiled Binary** to produce the three `.bin` files.
+5. **Tools → PSRAM →** *OPI PSRAM* — **required**. The firmware allocates its ~210 KB runtime configuration in external PSRAM at boot; if PSRAM is disabled (or set to QSPI) the allocation fails and the board halts with a **solid red status LED**. The WCB v3.2's ESP32‑S3‑WROOM‑1 **N16R8** module has 8 MB of *octal* PSRAM, hence "OPI".
+6. **Sketch → Upload**, or **Export Compiled Binary** to produce the three `.bin` files.
 
 ### Required libraries
 
@@ -63,7 +64,7 @@ Three files per release, matched by **suffix** (the version prefix can change ev
 | `_ESP32S3_boot.bin` | `0x0` | Second‑stage bootloader |
 | `_ESP32S3_part.bin` | `0x8000` | Partition table |
 
-NVS (saved config) lives at `0x9000`; OTA data at `0xE000`. *Update Firmware* leaves both alone; *Full Wipe & Flash* erases them.
+NVS lives at `0x9000`; OTA data at `0xE000`; the saved config now lives in the LittleFS data (spiffs) partition. *Update Firmware* leaves all of them alone; *Full Wipe & Flash* erases NVS and OTA data only — the LittleFS config partition is untouched by either mode.
 
 ---
 

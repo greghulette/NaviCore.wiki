@@ -12,7 +12,7 @@ Pick your model in the config tool under **Config → Transmitter**. The model d
 |-------|-------|
 | **FrSky Tandem X18** *(default)* | Full‑size. 10 switches, 2 knobs (S1/S2), 2 side sliders (LS/RS). |
 | **FrSky Twin X‑Lite** | Handheld. 6 switches (SE/SF momentary), 2 knobs, no sliders, 4 face buttons. |
-| **FrSky Twin X20** | X18 layout **plus** an MS middle slider and, with the optional **3‑axis gimbal** upgrade, J5/J6 twist axes and two stick‑click momentary buttons (matrix slots 19/20). Enable via the *3‑axis gimbals* checkbox on the Transmitter tab. |
+| **FrSky Twin X20** | X18 layout **plus** an S3 middle slider and, with the optional **3‑axis gimbal** upgrade, J5/J6 twist axes and two stick‑click momentary buttons (matrix slots 19/20). Enable via the *3‑axis gimbals* checkbox on the Transmitter tab. |
 
 ---
 
@@ -38,7 +38,7 @@ This is the layout the firmware defaults to. You can override any of it per‑co
 | CH14 | **SG** | 3‑position switch |
 | CH15 | **SH** | 2‑position switch |
 
-Disabled by default (channel 0 — assign in the tool if your build has them): **SI, SJ**, sliders **LS/RS**, X20 **MS** slider, X20 **J5/J6** twist axes.
+Disabled by default (channel 0 — assign in the tool if your build has them): **SI, SJ**, sliders **LS/RS**, X20 **S3** slider, X20 **J5/J6** twist axes.
 
 > **The button matrix (CH7)** carries every physical button as a distinct PWM band — pressing a button drives CH7 to that button's value, and NaviCore decodes which one. That's why a single channel can serve ~20 buttons. The default band table (B1–B6, the T1–T6 trims as Left/Right or Up/Down, and the X20 stick‑clicks) is built from measured X18 values; **calibrate** to lock the bands to your radio.
 

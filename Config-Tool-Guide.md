@@ -24,8 +24,6 @@ If you can't tether the controller directly, the tool can bridge to it **through
 - Large `SET_CONFIG`/`GET_CONFIG` payloads are automatically fragmented to fit ESP‑NOW's ~250‑byte packets, so saving over the bridge is slower than USB but works.
 - **Firmware flashing is not available** over Via WCB — it needs a direct USB connection.
 
-See **[[Remote Management over WCB]]** for the complete walkthrough.
-
 ---
 
 ## The live monitor
@@ -65,7 +63,7 @@ You can also **fire a button from the tool** to test its mapping without touchin
 
 ### Knobs, sliders & joystick axes
 
-Analog sources — knobs **S1/S2**, sliders **LS/RS/MS**, gimbal axes **J1–J6** — continuously map their position to an output. Two functions:
+Analog sources — knobs **S1/S2**, sliders **LS/RS/S3**, gimbal axes **J1–J6** — continuously map their position to an output. Two functions:
 
 - **Maestro Pass‑Through** — drive a servo: pick a Maestro (1–8), its servo channel (0–31), and the target positions (in quarter‑µs, e.g. 4000–8000) at the stick's min/max. One source can drive **up to 8** outputs at once.
 - **HCR Volume** — map position to an HCR audio channel's volume (0–99).
@@ -97,7 +95,7 @@ While the wizard is open, **all action dispatch is muted** (so nothing fires whi
 ## Saving & loading
 
 - **Refresh** re‑reads the config from the board (`GET_CONFIG`).
-- **Save to Board** writes it (`SET_CONFIG`) and persists to NVS. The board replies with an ACK; the tool waits for it and warns if no ACK arrives (see [[Troubleshooting]]).
+- **Save to Board** writes it (`SET_CONFIG`) and persists it as `/config.json` on the board's LittleFS partition. The board replies with an ACK; the tool waits for it and warns if no ACK arrives (see [[Troubleshooting]]).
 - Baud changes apply **live** on save — no reboot. **WCB network** changes need a **reboot** to take effect.
 - **Restore Defaults** reloads factory defaults on the board.
 - Config is also import/exportable for backup and sharing.
