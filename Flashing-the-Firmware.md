@@ -1,6 +1,6 @@
 # Flashing the Firmware
 
-NaviCore targets the **WCB v3.2** board (ESP32‑S3). There are three ways to get firmware onto a board: the **in‑browser flasher** (easiest), the **Arduino IDE**, or the **build scripts / CI**.
+NaviCore targets the **WCB v3.2** board (ESP32‑S3). There are several ways to get firmware onto a board: the **in‑browser flasher** (easiest), the **ESP Flasher Companion** desktop app, the **Arduino IDE**, or the **build scripts / CI**.
 
 ---
 
@@ -23,7 +23,17 @@ The page fetches binaries from `main` by default. (Developers can target another
 
 ---
 
-## Option 2 — Arduino IDE
+## Option 2 — ESP Flasher Companion (desktop)
+
+A small desktop app (`greghulette/ESP-Flasher-Companion`) that flashes the WCB‑family boards — **WCB**, **NaviCore**, and the **SBUS Controller** — over USB from a single window. Each board row has its own port, a **Build + Flash**, a **Restore Bootloader**, and an **Identify** button, with a shared flash log.
+
+Why it matters for NaviCore: **Build + Flash** writes the **custom short‑WDT bootloader and the partition table** (plus OTA data and the app) — not just the app — the same bootloader/partition pairing the WCB hardware needs. **Restore Bootloader** re‑installs just that bootloader if a stock one ever overwrites it. It flashes with `--after watchdog-reset` so the ESP32‑S3 doesn't bounce straight back into download mode after writing.
+
+![The ESP Flasher Companion desktop app — per‑board Build+Flash / Restore Bootloader / Identify for WCB, NaviCore, and SBUS Controller, with a live flash log](images/esp_flasher_companion.png)
+
+---
+
+## Option 3 — Arduino IDE
 
 1. Open `NaviCore.ino` in the Arduino IDE.
 2. **Tools → Board →** *ESP32S3 Dev Module* (or your usual WCB v3.2 board definition).
@@ -47,7 +57,7 @@ Local library (drop into your sketchbook `libraries/` folder):
 
 ---
 
-## Option 3 — Build scripts & CI
+## Option 4 — Build scripts & CI
 
 - **CI (default):** every push triggers `.github/workflows/build-firmware.yml`, which compiles `NaviCore.ino` for ESP32‑S3, reads the version from `fw_version.h`, and commits the three `.bin` files back into `firmware/` (tagged `[skip ci]`). Once that lands on `main`, the in‑browser flasher can use it.
 - **Local:** run `tools/build-firmware.ps1` (Windows) or `tools/build-firmware.sh` (Linux/macOS/WSL). Both wrap `arduino-cli` with the correct FQBN + partition scheme and drop versioned bins into `firmware/`. Prereqs: `arduino-cli`, the `esp32` core, and the library set from the CI workflow.

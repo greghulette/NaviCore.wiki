@@ -43,7 +43,9 @@ Flash the three firmware artifacts (app, bootloader, partition table) with the i
 - A **blank board needs all three** — app‑only onto a blank board won't boot. The flasher handles this.
 - On **first boot** the firmware initializes its config storage automatically (LittleFS — see step 9). Nothing extra to upload.
 
-> 📸 **Screenshot:** _Config → Firmware tab — the in‑browser flasher (board version, Flash button, progress log)._
+![Config → Firmware tab — the in‑browser flasher: current on‑board version, Update Firmware (keeps config) vs Full Wipe & Flash](images/settings_firmware.png)
+
+![The ESP Flasher Companion desktop app — the alternative desktop flashing path: per‑board Build+Flash / Restore Bootloader, which installs the custom bootloader + partition table the WCB family needs](images/esp_flasher_companion.png)
 
 ---
 
@@ -61,7 +63,7 @@ Load the NaviCore model onto your FrSky radio so its buttons land on the **matri
 
 In the config tool, set your radio under **Config → Transmitter** (X18 / X20 / Twin X‑Lite). This swaps the on‑screen graphic and the default channel/label set to match your hardware.
 
-> 📸 **Screenshot:** _Config → Transmitter — the model selector (X18 / X20 / Twin X‑Lite) and its control map._
+![Config → Transmitter — the model selector (X18 / X20 / Twin X‑Lite) and its control map](images/setting_transmitter.png)
 
 ---
 
@@ -73,11 +75,13 @@ Everything is configured from the browser — no IDE, no app. Full tool referenc
 2. Plug the board in over USB.
 3. Click **Connect** and pick the board's port.
 
+![Chrome's Web Serial port picker — choose the board's COM port to connect](images/webserial_picker.png)
+
 On connect the tool reads the firmware version, pulls the current config, and starts the **live monitor** — every SBUS channel value, SBUS health (frames/sec, lost‑frame/failsafe flags, 16‑ vs 24‑channel), and the active control highlighted on the graphic.
 
 > **Can't tether the controller?** Use **Via WCB** to bridge through any USB‑connected WCB over ESP‑NOW. It's slower and **can't flash firmware or calibrate** — but it's fine for editing. See [[Remote Management over WCB]].
 
-> 📸 **Screenshot:** _Main screen, connected — the transmitter graphic with the live monitor showing SBUS channel values and health._
+![Main screen, connected — the transmitter graphic with the live monitor showing SBUS channel values and health](images/connected.png)
 
 ---
 
@@ -91,7 +95,9 @@ On connect the tool reads the firmware version, pulls the current config, and st
 
 While the wizard is open, **all action dispatch is muted**, so nothing fires while you wiggle sticks. Calibration needs a **direct USB** connection (Via‑WCB channel data is too slow).
 
-> 📸 **Screenshot:** _The Calibrate RC wizard — highlighted control, live SBUS value, capture/next controls._
+![The Channels tab — Matrix & Mode setup, per‑button PWM values, and the Calibrate RC button (bottom‑left) that launches the capture wizard](images/settings_channels.png)
+
+![The Calibrate RC wizard — steps through every control (here step 1 of 43) with a live SBUS readout, Auto‑advance after capture, and Next / Previous / Force Capture controls](images/settings_calibrate.png)
 
 ---
 
@@ -102,6 +108,8 @@ While the wizard is open, **all action dispatch is muted**, so nothing fires whi
 ### Modes
 A **mode switch** (1/2/3) lets the *same* control do different things in each mode. Map a button, then switch the mode tab and map it again — three layouts on one set of controls.
 
+![The mode selector (1 · 2 · 3) — the active mode decides which of the three action layouts a control uses](images/mode_select.png)
+
 ### Buttons + multi‑tap
 - **Click a button** on the graphic to open its editor.
 - Three **tap tiers** — single, double, triple — each with up to **5 actions** ([[Actions Reference]]).
@@ -109,10 +117,12 @@ A **mode switch** (1/2/3) lets the *same* control do different things in each mo
 - The **tap window** (how long the board waits for more taps) defaults to **500 ms** (minimum 100 ms — anything lower would disable multi‑tap, so the firmware floors it).
 - **Test without the radio:** **Shift+Click** = single · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple.
 
-> 📸 **Screenshot:** _A button's mapping editor — the single/double/triple tiers with actions, and the exclusive/cumulative toggle._
+![A button's mapping editor — the single / double / triple tap tiers with their actions, and the exclusive vs cumulative toggle](images/buttton_config.png)
 
 ### Switches
 Each switch **SA–SJ** is 2‑ or 3‑position; assign its SBUS channel and per‑position actions. A switch fires when it **changes** to a position.
+
+![A 3‑position switch's editor — its SBUS channel and the per‑position action lists](images/3way_switch_config.png)
 
 ### Knobs, sliders & joystick axes
 Analog sources — knobs **S1/S2**, sliders **LS/RS/S3**, gimbal axes **J1–J6** — continuously map position to an output:
@@ -123,7 +133,9 @@ Analog sources — knobs **S1/S2**, sliders **LS/RS/S3**, gimbal axes **J1–J6*
 
 > Analog sources dispatch every frame — keep the number of active outputs reasonable to avoid flooding the bus.
 
-> 📸 **Screenshot:** _A knob/axis editor set to Maestro Pass‑Through — target Maestro, servo channel, min/max positions._
+![A joystick axis set to Maestro Pass‑Through — target Maestro, servo channel, and min/max positions](images/joystick_maestro.png)
+
+![A knob mapped to HCR Volume — stick position drives an HCR audio channel's volume (0–99)](images/knob_hcr_volume.png)
 
 ---
 
@@ -141,7 +153,7 @@ In **Config → Maestro**, each of the 8 slots has a location:
 | **Local (Serial2)** | A Maestro wired to this board's Serial2 bus |
 | **Remote (broadcast)** | Broadcast over the WCB ESP‑NOW network to a Maestro on **another** WCB |
 
-> 📸 **Screenshot:** _Config → Maestro — the per‑slot Disabled / Local / Remote dropdown and device number field._
+![Config → Maestro — each slot's Disabled / Local / Remote location and its device number](images/settings_maestro.png)
 
 ### ⚠️ The Kyber gotcha (remote Maestros)
 
@@ -160,7 +172,11 @@ If a remote Maestro "does nothing," this is almost always why. See [[WCB Network
 - **HCR** and **MP3** actions use a **global destination** (set once in **Config → HCR** / **Config → MP3 Trigger**), so every HCR/MP3 action shares one wiring. HCR functions (emotions, muse, WAV playback, volume, override) are in [[Actions Reference]].
 - **WCB Network** (Config → WCB Network) sets the ESP‑NOW credentials and this controller's device ID. The RC always claims device ID **20**. **Network changes need a reboot** to take effect. See [[WCB Network]].
 
-> 📸 **Screenshot:** _Config → HCR (or WCB Network) — the global destination / network credentials panel._
+![Config → HCR — the global HCR destination and transport every HCR action shares](images/settings_hcr.png)
+
+![Config → WCB Network — ESP‑NOW credentials and this controller's device ID](images/settings_wcb.png)
+
+![Config → MP3 Trigger — the global MP3 destination](images/settings_mp3_player.png)
 
 ---
 
@@ -178,7 +194,7 @@ What changed (and what it means for you):
 
 > A failed save is now **reported** (`ACK ok:false`) instead of silently dropping data, and the live config in RAM is never corrupted by a bad write.
 
-> 📸 **Screenshot:** _The header bar — Connect / Refresh / Save / Config / Export / Import, with the connected status and firmware version._
+![The header bar — Connect / Via WCB / Refresh / Save / Config / Export / Import / Terminal, with connected status](images/menu_header.png)
 
 ---
 
@@ -214,21 +230,13 @@ Full details: **[[Troubleshooting]]**.
 
 ---
 
-## Screenshots to add
+## Still‑wanted screenshots
 
-This guide marks where screenshots help (the 📸 callouts). Capture them from your **live, connected** tool — a real config with the live monitor looks far better than a blank one — and drop them into `wiki/images/`, then replace each `📸 **Screenshot:** …` marker with `![caption](images/<name>.png)`. Suggested filenames:
+The walkthrough above is now illustrated. A handful more would round it out:
 
-| Marker | Filename |
-|---|---|
-| Firmware / flasher tab | `images/setup-flasher.png` |
-| Transmitter model selector | `images/setup-transmitter.png` |
-| Main screen, connected | `images/setup-monitor.png` |
-| Calibration wizard | `images/setup-calibrate.png` |
-| Button mapping editor | `images/setup-button-editor.png` |
-| Knob → Maestro pass‑through | `images/setup-knob-passthrough.png` |
-| Maestro Locations panel | `images/setup-maestro.png` |
-| HCR / WCB Network panel | `images/setup-destinations.png` |
-| Header bar (Save/Export/…) | `images/setup-header.png` |
+- **Hardware photos** — the WCB v3.2 board labeled (USB‑C OTG port, SBUS‑in, GPIO6 Maestro bus), the receiver→SBUS wire, and the **GPIO0 4.7k pull‑up** mod.
+- **Pololu Maestro Control Center** — the device‑number / serial‑settings screen (see [[Maestro Setup]]).
+- **FrSky radio screens** — the model's matrix mix and channel outputs on the radio (see [[Transmitter Setup]]).
 
 ---
 
