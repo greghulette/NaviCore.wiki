@@ -25,7 +25,7 @@
 |------|--------------|
 | [[Setup Guide]] | **Start here** — the full end‑to‑end walkthrough from bare board to configured droid |
 | [[Hardware and Wiring]] | Board, pin map, receiver/SBUS, Maestro bus, aux serial, power |
-| [[Flashing the Firmware]] | In‑browser flasher, Arduino IDE, CI builds, versioning |
+| [[Flashing the Firmware]] | In‑browser flasher, ESP Flasher Companion, Arduino IDE, CI builds, versioning |
 | [[Transmitter Setup]] | X18 / X20 / Twin X‑Lite, channel map, loading the model file |
 | [[Config Tool Guide]] | Connecting, the live monitor, buttons/switches/knobs, modes, multi‑tap, calibration, save/load |
 | [[Maestro Setup]] | Pololu Control Center, device numbers, local vs remote, wiring |
