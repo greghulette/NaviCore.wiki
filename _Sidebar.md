@@ -4,6 +4,7 @@
 
 **Setup**
 - [[Setup Guide]] — start here
+- [[PCB Assembly and BOM]]
 - [[Hardware and Wiring]]
 - [[Flashing the Firmware]]
 - [[Transmitter Setup]]
