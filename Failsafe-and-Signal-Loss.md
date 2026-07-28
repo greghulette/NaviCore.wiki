@@ -38,8 +38,10 @@ When `failsafe` clears (link restored), the matrix is re‑armed from a clean st
 ## What this means for your build
 
 - **Set sensible failsafe on the receiver too.** NaviCore freezing its *outputs* is the firmware half; your **drive/throttle ESC or motor controller** (if any) has its own failsafe and should be configured to stop on signal loss. NaviCore can't stop a motor it isn't directly commanding.
-- **Servos hold, they don't relax.** A held servo stays energized at its last target. If you need limbs to go limp on loss, that's a power/ESC decision, not something the "hold" behavior provides.
+- **Most outputs hold; a "release when idle" pass-through channel is the exception.** An ordinary servo or switch output stays energized at its last target through a failsafe. But a Maestro pass-through channel with **Release when idle** enabled — the default for a new pass-through output — has its idle-release timer running in `loop()` *independently of the failsafe gate*. Once the channel has been idle its `releaseIdleMs` (default `1500` ms) it is sent `Set Target 0`, the Maestro stops pulsing it, and the servo goes limp. Because dispatch is frozen during failsafe, the stick can't "move" to re-energize it, so the channel stays relaxed for the whole dropout. If you want limbs to go limp on loss, this is what provides it; if you need them to *hold*, leave the option off. See [[Maestro Setup]].
 - **Brief RF blips are fine.** A single `lostFrame` doesn't interrupt anything; only a real `failsafe` state freezes dispatch.
+
+> ⚠️ A released servo has **no holding torque**. Use Release-when-idle only where gravity, friction, or a magnet holds the mechanism at rest — never where a servo is bearing a load you need held through a signal loss.
 
 ---
 
@@ -49,6 +51,8 @@ When `failsafe` clears (link restored), the matrix is re‑armed from a clean st
 2. Power off the transmitter.
 3. You should see the state flip to **FAILSAFE**, the servos **stay put** (no jump), and no actions fire.
 4. Power the transmitter back on → state returns to receiving, and control resumes. A button held during the outage does **not** fire on recovery until released and pressed again.
+
+> The monitor tells two loss cases apart. If your receiver keeps emitting frames with the failsafe bit set, the SBUS dot turns red and reads **FAILSAFE**. If frames stop arriving entirely — a receiver that goes silent, or a laptop that was asleep — the dot instead reads **No data — link idle** after about `4` s, and it re-checks the instant the tab regains focus. So a slept laptop no longer shows a false "receiving" green while the transmitter is off.
 
 If servos *do* jump to a pose or actions fire on power‑off, your receiver may be sending hold‑last‑position failsafe frames that don't set the failsafe bit — check the receiver's failsafe configuration so it flags failsafe (or stops output) on loss.
 

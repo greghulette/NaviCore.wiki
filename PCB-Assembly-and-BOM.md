@@ -47,8 +47,8 @@ Inspect for bridges (headers on 2.54 mm pitch are the usual suspects), then seat
 
 1. **Before inserting the DevKitC**: apply 5 V to J7 and verify 5 V/GND on the U1 socket pins — one minute with a multimeter protects a $15 module.
 2. Seat the DevKitC, connect USB, and flash: [[Flashing the Firmware]].
-3. In the config tool, confirm **Config → Board type = NaviCore PCB** (it's the firmware default; a board previously run as WCB 3.2 needs it switched + a reboot).
-4. Smoke test: status LED goes red (booting) → dim blue (running), the config tool connects over USB, and the terminal shows SBUS frames once a receiver is wired to SBUS IN.
+3. In the config tool, confirm **Config → Board type = `NaviCore v2 PCB`** (it's `boardType 0`, the firmware default; a board previously run as WCB 3.2 needs it switched + a reboot). The physical KiCad board is `NaviCore_V1`, but the firmware pin‑profile and config‑tool dropdown both label this option **`NaviCore v2 PCB`** — pick that one.
+4. Smoke test: the status LED goes **red** on boot, then **slow‑flashing orange** while running with no SBUS. It goes **steady dim blue** only once SBUS frames arrive from a receiver wired to SBUS IN. The config tool should connect over USB, and the terminal shows SBUS frames once the receiver is live.
 
 Port functions and pin assignments: [[Hardware and Wiring]]. If the board only runs with the serial monitor open, or boots into download mode: [[Troubleshooting]].
 

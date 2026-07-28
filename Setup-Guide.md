@@ -73,13 +73,21 @@ Everything is configured from the browser — no IDE, no app. Full tool referenc
 
 1. Open `config_tool/index.html` (locally or the hosted page) in **Chrome/Edge**.
 2. Plug the board in over USB.
-3. Click **Connect** and pick the board's port.
+3. Click **Connect** — a small modal offers three ways in:
+
+| Option | What it does |
+|---|---|
+| 🔌 **Connect via USB** | Plug straight into a NaviCore over USB and pick its port. The normal path. |
+| 📡 **Via a WCB** | Plug into a USB‑tethered *WCB* instead; commands relay over ESP‑NOW to the NaviCore at special‑peer slot **20**. Slower, and **can't flash firmware or calibrate** — fine for editing. |
+| 🔗 **Shared port (across tabs)** | Reuse the WCB port already open in your **WCB Wizard** tab — no second cable. Same‑origin tabs only; it relays through that WCB. |
+
+For USB, pick the board's port in Chrome's Web Serial dialog.
 
 ![Chrome's Web Serial port picker — choose the board's COM port to connect](images/webserial_picker.png)
 
 On connect the tool reads the firmware version, pulls the current config, and starts the **live monitor** — every SBUS channel value, SBUS health (frames/sec, lost‑frame/failsafe flags, 16‑ vs 24‑channel), and the active control highlighted on the graphic.
 
-> **Can't tether the controller?** Use **Via WCB** to bridge through any USB‑connected WCB over ESP‑NOW. It's slower and **can't flash firmware or calibrate** — but it's fine for editing. See [[Remote Management over WCB]].
+> **Can't tether the controller?** The **Via a WCB** and **Shared port** options both bridge over ESP‑NOW instead of a direct cable — handy for editing a board you can't reach. Neither can flash firmware or calibrate. See [[Connecting]] and [[Remote Management over WCB]].
 
 ![Main screen, connected — the transmitter graphic with the live monitor showing SBUS channel values and health](images/connected.png)
 
@@ -114,7 +122,7 @@ A **mode switch** (1/2/3) lets the *same* control do different things in each mo
 - **Click a button** on the graphic to open its editor.
 - Three **tap tiers** — single, double, triple — each with up to **5 actions** ([[Actions Reference]]).
 - **Exclusive** (only the matched tier fires) vs **Cumulative** (single → then double → then triple).
-- The **tap window** (how long the board waits for more taps) defaults to **500 ms** (minimum 100 ms — anything lower would disable multi‑tap, so the firmware floors it).
+- The **tap window** (how long the board waits for more taps) defaults to **500 ms**. A value below **100 ms** would silently disable multi‑tap, so the firmware rejects it and resets the field to the 500 ms default.
 - **Test without the radio:** **Shift+Click** = single · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple.
 
 ![A button's mapping editor — the single / double / triple tap tiers with their actions, and the exclusive vs cumulative toggle](images/buttton_config.png)
@@ -127,7 +135,7 @@ Each switch **SA–SJ** is 2‑ or 3‑position; assign its SBUS channel and per
 ### Knobs, sliders & joystick axes
 Analog sources — knobs **S1/S2**, sliders **LS/RS/S3**, gimbal axes **J1–J6** — continuously map position to an output:
 
-- **Maestro Pass‑Through** — drive a servo: pick a Maestro (1–8), its servo channel (0–31), and the target positions (quarter‑µs, e.g. 4000–8000) at the stick's min/max. One source can drive **up to 8** outputs.
+- **Maestro Pass‑Through** — drive a servo: pick a Maestro (1–8), its servo channel (0–31), and the target positions (quarter‑µs, e.g. 4000–8000) at the stick's min/max. One source can drive **up to 10** outputs.
 - **HCR Volume** — map position to an HCR audio channel's volume (0–99).
 - **Reverse** inverts the source around center.
 
@@ -169,8 +177,9 @@ If a remote Maestro "does nothing," this is almost always why. See [[WCB Network
 
 ## 8. Destinations & WCB network
 
-- **HCR** and **MP3** actions use a **global destination** (set once in **Config → HCR** / **Config → MP3 Trigger**), so every HCR/MP3 action shares one wiring. HCR functions (emotions, muse, WAV playback, volume, override) are in [[Actions Reference]].
-- **WCB Network** (Config → WCB Network) sets the ESP‑NOW credentials and this controller's device ID. The RC always claims device ID **20**. **Network changes need a reboot** to take effect. See [[WCB Network]].
+- **HCR** and **MP3** actions use a **global destination** (set once in **Config → HCR** / **Config → MP3 Trigger**), so every HCR/MP3 action shares one wiring. HCR functions (emotions, muse, WAV playback, volume, override) are in [[Actions Reference]]. Audio setup in depth: [[WLED and HCR Audio]].
+- **WLED** actions are different — they route through a **per‑id destination table** (Config → **WLED Lighting**), up to **4 slots**. Each slot pairs a WLED **id (1–9)** — the id your `;L<id>,VERB` actions address — with either a **Local** aux serial port (**S3/S4/S5**) or a **Remote WCB** (the command is forwarded over ESP‑NOW). WLED wants **115200 baud**, which only **S3** (the hardware UART) drives reliably. See [[WLED and HCR Audio]].
+- **WCB Network** (Config → WCB Network) sets the ESP‑NOW credentials, the **mesh WiFi channel** (1–13), and this controller's device ID. The channel **must match every other WCB on the mesh** — the ESP32 has one radio, so a mismatch leaves this RC silently unreachable. The RC always claims device ID **20**. **Network changes (credentials, channel, device ID) need a reboot** to take effect. See [[WCB Network]].
 
 ![Config → HCR — the global HCR destination and transport every HCR action shares](images/settings_hcr.png)
 
@@ -209,6 +218,12 @@ If something's off, the [[Troubleshooting]] page covers the usual suspects.
 
 ---
 
+## Document your setup — the Cheat Sheet
+
+With everything mapped, hit **📋 Cheat Sheet** in the header to generate a printable card of what every button, tap, switch, and knob does in each mode. Save it as HTML or **Save as PDF**, flip between the command view and your own notes, or **Share (QR)** to pull it up on your phone at the field. Full builder: [[Cheat Sheet]].
+
+---
+
 ## Backup & restore
 
 **Export** writes your whole config to a file; **Import** loads it back. Use it to back up before big changes, to clone a setup onto another board, or to move config across a partition change. The exported shape is documented in [[Configuration Schema]].
@@ -240,4 +255,4 @@ The walkthrough above is now illustrated. A handful more would round it out:
 
 ---
 
-### Next: [[Config Tool Guide]] · [[Actions Reference]] · [[Maestro Setup]] · [[Troubleshooting]]
+### Next: [[Config Tool Guide]] · [[Actions Reference]] · [[Maestro Setup]] · [[Cheat Sheet]] · [[Troubleshooting]]

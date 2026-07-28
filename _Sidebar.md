@@ -8,11 +8,16 @@
 - [[Hardware and Wiring]]
 - [[Flashing the Firmware]]
 - [[Transmitter Setup]]
+- [[Connecting]]
 - [[Config Tool Guide]]
 - [[Maestro Setup]]
 
 **Reference**
+- [[Action Editor and Command Library]]
 - [[Actions Reference]]
+- [[WLED and HCR Audio]]
+- [[Record and Replay]]
+- [[Cheat Sheet]]
 - [[Configuration Schema]]
 - [[WCB Network]]
 - [[Remote Management over WCB]]

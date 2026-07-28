@@ -18,7 +18,7 @@ Pick your model in the config tool under **Config → Transmitter**. The model d
 
 ## Default channel map (X18, Mode 2)
 
-This is the layout the firmware defaults to. You can override any of it per‑control via calibration, so a custom mixer setup still works.
+This is the map the config tool fills in when you pick the X18, and it matches the bundled model file below. You can override any of it per‑control via calibration, so a custom mixer setup still works.
 
 | Channel | Control | Role |
 |---------|---------|------|
@@ -37,10 +37,16 @@ This is the layout the firmware defaults to. You can override any of it per‑co
 | CH13 | **SF** | 2‑position switch |
 | CH14 | **SG** | 3‑position switch |
 | CH15 | **SH** | 2‑position switch |
+| CH16 | **SI** | 2‑position switch |
+| CH17 | **SJ** | 2‑position switch |
+| CH18 | **LS** | Left side slider |
+| CH19 | **RS** | Right side slider |
 
-Disabled by default (channel 0 — assign in the tool if your build has them): **SI, SJ**, sliders **LS/RS**, X20 **S3** slider, X20 **J5/J6** twist axes.
+> **Firmware boot vs. config tool** — the firmware itself only boots CH1–CH15 (sticks, S1/S2, the matrix, and SA–SH); **SI, SJ** and the **LS/RS** sliders start at channel 0 until a config is loaded. Selecting the X18 in the config tool pre‑assigns them to **CH16–CH19** as shown above, and the bundled model file outputs them there too. Any control you don't use simply stays at channel 0.
 
-> **The button matrix (CH7)** carries every physical button as a distinct PWM band — pressing a button drives CH7 to that button's value, and NaviCore decodes which one. That's why a single channel can serve ~20 buttons. The default band table (B1–B6, the T1–T6 trims as Left/Right or Up/Down, and the X20 stick‑clicks) is built from measured X18 values; **calibrate** to lock the bands to your radio.
+**X20 extras** — selecting the **Twin X20** keeps the X18 map and adds the middle slider **S3 → CH20**. With the optional **3‑axis gimbal** upgrade, the twist axes land on **J5 → CH21** and **J6 → CH22**, and the two stick‑click momentary buttons ride matrix slots 19/20 on CH7.
+
+> **The button matrix (CH7)** carries every physical button as a distinct PWM band — pressing a button drives CH7 to that button's value, and NaviCore decodes which one. That's why a single channel can serve ~20 physical buttons. The default band table (B1–B6, the T1–T6 trims as Left/Right or Up/Down, and the X20 stick‑clicks) is built from measured X18 values; **calibrate** to lock the bands to your radio. The same matrix channel also carries up to **15 user‑defined "logical buttons"** — extra PWM bands not tied to any control on the TX graphic — which you assign in the config tool's **Logical Buttons** panel, so the effective button count goes well beyond the physical controls.
 
 ---
 
@@ -60,7 +66,7 @@ This sets up the stick/switch/knob channel assignments and the CH7 button‑matr
 
 A 3‑position switch selects one of **three modes** (Mode 1 / 2 / 3). Each mode has its own complete set of button mappings — so the same physical button can do different things in each mode, tripling your control surface. The mode switch defaults to **SE (CH12)** and can be reassigned (or disabled) under the config tool's binding settings.
 
-- Switch position thresholds (SBUS counts): **< 582** = Mode 1 (down), **582–1401** = Mode 2 (mid), **> 1401** = Mode 3 (up).
+- Switch position thresholds (SBUS counts): **< 582** = Mode 1 (down), **582 to < 1401** = Mode 2 (mid), **≥ 1401** = Mode 3 (up).
 
 ---
 

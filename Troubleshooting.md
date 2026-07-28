@@ -7,7 +7,8 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 ## The config tool won't connect
 
 - **Use Chrome or Edge** on desktop. Firefox and Safari don't support the Web Serial API.
-- Only one program can hold the serial port. Close the Arduino IDE Serial Monitor, other terminals, or another browser tab that's connected.
+- **Connect** opens a method modal — pick **USB** for a direct tether, **Via WCB** to relay through a USB‑tethered WCB gateway, or **Shared port** to join a port another same‑origin browser tab already owns. See [[Connecting]].
+- Only one program can hold the raw serial port — but a second config‑tool (or WCB Wizard) tab on the **same origin** now *shares* one port instead of conflicting, so you don't have to close it; use **Shared port** to join. A non‑sharing program (Arduino IDE Serial Monitor, another terminal) still blocks the port — close that.
 - Re‑plug the USB cable and click **Connect** again, then pick the port. A **charge‑only cable** won't enumerate a data port — use a data cable.
 - After a manual reboot the native‑USB port re‑enumerates — just click **Connect** again. (After a *flash* the tool reconnects on its own; if that ever times out it tells you to click Connect.)
 
@@ -41,7 +42,7 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 1. Run **`#L20`** (S3) or **`#L21`** (S4) — sends a test phrase straight to the port, bypassing config.
    - **HCR responds** → the wiring is fine; the issue is config/mapping. Check **Config → HCR** destination (transport + port/WCB ID) is saved, and that your button is actually mapped to an HCR action.
    - **No response** → wiring: confirm NaviCore **TX → HCR RX** (GPIO15 for S3, GPIO17 for S4), common **ground**, correct voltage, and the right **baud** (HCR = 9600) in Config → Aux Serial.
-- For **HCR over WCB**: it's **unicast only** — the destination must be a WCB ID 1–20 plus a port 1–5 (broadcast isn't supported).
+- For **HCR over WCB**: it's **unicast only** — the destination is a WCB ID **1–20** (broadcast isn't supported). NaviCore no longer specifies a port; it sends `;H,…` and the receiving WCB routes it to its **own** configured HCR port (set on that WCB with `?HCR,PORT`). See [[WLED and HCR Audio]].
 
 ## MP3 Trigger doesn't play
 
@@ -52,9 +53,25 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 ## Remote Maestro / servo doesn't move
 
 - The Maestro **slot (1–8)** must be set to **Remote** in Config → Maestro, and the **device number** must match the unit's number in **Maestro Control Center**.
-- The receiving WCB must have **Kyber forwarding** enabled (`?KYBER,REMOTE`) **and a Maestro port configured** so it forwards the broadcast bytes to that port. Check with `?KYBER,LIST` (must not say "Not used") and `?MAESTRO`.
+- Discrete servo commands to a Remote slot now go **WCB‑native**: NaviCore sends a `;M<dev>,<verb>` text verb (e.g. `;M12,setTarget,0,6000`) and the WCB builds the Pololu frame itself. It's **unicast to the WCB that advertises that device number** over WDP, so:
+  - the receiving WCB firmware must support the **native Maestro verb** (a recent WCB build) and have a **Maestro port configured** — check with `?MAESTRO`;
+  - that WCB must have **advertised** the device# over WDP. If WDP hasn't converged yet, NaviCore **falls back to the legacy raw broadcast**, which needs **Kyber forwarding** enabled on the WCB (`?KYBER,REMOTE`; check `?KYBER,LIST` doesn't say "Not used"). Passthrough / scrub / replay streams also stay on the raw path.
 - For a **local** Maestro: it's on Serial2 (GPIO6), and its baud must match **Config → Aux Serial → Maestro** (default 115200) — or set the Maestro to *Detect Baud Rate*.
 - Each Maestro on a shared bus needs a **unique** Pololu device number, or they'll collide.
+
+## WLED doesn't light up
+
+- WLED rides NaviCore's per‑id routing table (buttons/switches fire a `;L<id>,<verb>` command). Check the slot in **Config → WLED**: it needs the right **WLED id (1–9)** and a valid destination.
+- **Local WLED:** the slot's transport is a local aux port (**S3/S4/S5**). WLED wants **115200** baud, which only **S3 (hardware UART0)** drives reliably — S4/S5 are bit‑banged SoftwareSerial. Put a local WLED on **S3** and set that port to 115200 in Config → Aux Serial.
+- **Remote WLED:** the slot targets a **WCB ID 1–20**; that WCB must have its own WLED configured. NaviCore forwards the full `;L<id>,…` string to it.
+- A bare `;L,` command acts on this board's **lowest‑id local WLED**; if none is configured it's a no‑op. Confirm the id in your action matches a configured slot.
+- See [[WLED and HCR Audio]].
+
+## Record won't capture / clip won't replay
+
+- Recording buffers dispatched actions in **PSRAM**. If `?REC,START` answers **`busy / no buffer`**, either a record/replay is already running (`?REC,STOP` first) or the PSRAM buffer couldn't be allocated — confirm the board actually has PSRAM.
+- Saved clips persist to a **separate LittleFS "clips" partition**, independent of `/config.json`. Run **`?REC,LS`** to list clips and see partition usage — a full clips partition can make `SAVE` fail. Remove old clips with `?REC,RM,<name>`.
+- See [[Record and Replay]].
 
 ## WCB peers show offline
 
@@ -78,3 +95,5 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 ---
 
 Still stuck? Capture a `#L09` dump and the boot banner, and open an issue on the repository.
+
+See also: [[Connecting]] · [[Config Tool Guide]] · [[CLI Commands]] · [[Failsafe and Signal Loss]]

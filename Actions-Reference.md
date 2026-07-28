@@ -2,7 +2,7 @@
 
 An **action** is one thing NaviCore does when a button is tapped or a switch changes. Each button tap‑tier (single/double/triple) and each switch position holds up to **5 actions**, and every action can carry an optional **delay** (ms, fired after the press) and a short **note** (label shown in the tool).
 
-There are six action types.
+NaviCore dispatches about ten action types, grouped below. You don't type raw strings — each action is authored in the tool's **Action Editor** by picking from a shared **Command Library**. See [[Action Editor and Command Library]].
 
 ---
 
@@ -28,7 +28,7 @@ Drive a Pololu Maestro servo controller. Maestros are addressed by **logical slo
 - **Remote** — broadcast over ESP‑NOW; any WCB with **Kyber_Remote** forwards the bytes to its Maestro port.
 - **Disabled** — slot ignored.
 
-Each slot also has a **Pololu device number (0–127)**, which **must match** the number set in Maestro Control Center on the physical unit. NaviCore always uses **Pololu protocol** (not compact), so multiple Maestros can share a bus and only the addressed device responds.
+Each slot also has a **Pololu device number**, which **must match** the number set in Maestro Control Center on the physical unit. NaviCore drives **Pololu-protocol** device numbers **0–127** only, so multiple Maestros can share a bus and only the addressed device responds. (A *compact*-protocol selection — device `255` — is silently skipped by the firmware.)
 
 **Command forms:**
 
@@ -37,9 +37,13 @@ Each slot also has a **Pololu device number (0–127)**, which **must match** th
 | `setTarget,<ch>,<pos>` | Move servo channel to position (quarter‑µs) |
 | `setSpeed,<ch>,<spd>` | Set channel speed |
 | `setAccel,<ch>,<acc>` | Set channel acceleration |
+| `setSpeedAccel,<ch>,<spd>,<acc>` | Set channel speed **and** acceleration in one action |
 | `goHome` | Send all channels to their home positions |
 | `stopScript` | Stop the running Maestro script |
-| `restartScript,<n>` | Restart the Maestro script at subroutine *n* |
+| `restartScript,<n>[,pN][,o]` | Restart the script at subroutine *n*. Optional `pN` applies the action's own easing profile; `o` lets the switch's active easing override it |
+| `subParam,<sub>,<param>` | Restart at subroutine *sub* with a `param` (0–16383) pushed onto the Maestro's script stack (Pololu `0x28` — the tool's "Run subroutine + parameter") |
+
+> Easing profiles referenced by `pN` are configured in [[Maestro Setup]]. NaviCore can also read a Maestro back (`getPosition` / `getMovingState` / `getErrors`); this two-way query powers the "skip if already running" gate on Maestro actions.
 
 ---
 
@@ -47,16 +51,16 @@ Each slot also has a **Pololu device number (0–127)**, which **must match** th
 
 Fire an HCR vocalizer command. The **destination is global** — set once in **Config → HCR**, every HCR action shares it:
 
-- **Serial** — local port **S3** or **S4** (9600 baud typical).
-- **WCB** — unicast to a WCB ID **1–20**, plus the **serial port 1–5** on that receiving WCB. (HCR over WCB is unicast only — broadcast isn't supported.)
+- **Serial** — local port **S3**, **S4**, or **S5** (9600 baud typical).
+- **WCB** — unicast to a WCB ID **1–20**. The vocalizer's serial port is configured **on that WCB** (via `?HCR,PORT`); NaviCore no longer sends it. (HCR over WCB is unicast only — broadcast isn't supported.)
 
 Each HCR action carries a **function**, an **emotion/audio channel**, and a **track/value**:
 
 | fn | Function | chan | track/value |
 |----|----------|------|-------------|
 | 2 | SetEmotion | 0–3 emotion | level 0–99 |
-| 3 | Trigger | 0–4 | level 0–99 |
-| 4 | Stimulate | 0–4 | level 0–99 |
+| 3 | Trigger | 0–3 emotion | level 0–99 |
+| 4 | Stimulate | 0–3 emotion | level 0–99 |
 | 5 | Overload | — | — |
 | 6 | Muse (one shot) | — | — |
 | 7 | Muse gap (auto interval) | min gap 0–99 s | max gap 0–99 s |
@@ -64,17 +68,23 @@ Each HCR action carries a **function**, an **emotion/audio channel**, and a **tr
 | 9 | StopEmote | — | — |
 | 10 | Override emotions | 0 = off / 1 = on | — |
 | 11 | ResetEmotions | — | — |
+| 12 | FadeIn | 1 = A, 2 = B | seconds |
 | 13 | Auto-muse (continuous) | — | 0 = off / 1 = on |
 | 14 | PlayWAV | 0–2 audio | track 0–9999 |
+| 15 | FadeOut | 1 = A, 2 = B | seconds |
 | 16 | StopWAV | 0–2 audio | — |
 | 17 | SetVolume | 0–2 audio | 0–99 |
+| 18 | Volume Up | 0 = ALL, 1 = V, 2 = A, 3 = B | step (0 → 5) |
+| 19 | Volume Down | 0 = ALL, 1 = V, 2 = A, 3 = B | step (0 → 5) |
 
-- **Emotion channels:** 0 = Happy, 1 = Sad, 2 = Mad, 3 = Scared, 4 = Overload.
+- **Emotion channels:** 0 = Happy, 1 = Sad, 2 = Mad, 3 = Scared. (Overload isn't a channel — fire it with fn 5; a chan‑4 action is rejected.)
 - **Audio channels:** 0 = V (vocalizer), 1 = A, 2 = B.
 - **Override emotions (fn 10):** locks the brain's emotion normalization so a `SetEmotion` level holds instead of decaying back to baseline. Turn it off to resume normal decay.
 - **Muse (fn 6 / 7 / 13):** fn 6 plays a single muse now; fn 13 turns the brain's *continuous* random idle musing on/off; fn 7 sets the random gap (min–max seconds) between auto-muses.
+- **Fade (fn 12 / 15):** ramps one audio channel's volume up (from 0) or down (to 0) over `track` seconds. Channels **A (1)** and **B (2)** only — the vocalizer V channel isn't faded. NaviCore runs the ramp non-blocking whether the HCR is local or over WCB.
+- **Volume Up / Down (fn 18 / 19):** nudges volume by `track` steps (0 = the default step of 5). Note the channel encoding `0 = ALL, 1 = V, 2 = A, 3 = B` here deliberately differs from the `0 = V` audio enum used by PlayWAV / StopWAV / SetVolume — legacy Volume actions carried `chan 0` meaning *all channels*.
 
-> These match the Body Controller's HCR function numbers exactly. Over WCB, fn 7/10/13 are sent as the WCB's readable `;H,MUSE,GAP` / `;H,OVERRIDE` / `;H,MUSE` verbs (no WCB firmware change needed); the other functions use `;H,FN,…`.
+> These match the Body Controller's HCR function numbers exactly. Over WCB, the functions that map to a readable WCB verb — fn 7/10/13 (`;H,MUSE,GAP` / `;H,OVERRIDE` / `;H,MUSE`) and the Fade/Volume functions 12/15/18/19 (`;H,FADEIN` / `;H,FADEOUT` / `;H,VOLUP` / `;H,VOLDN`) — are sent that way, so no WCB firmware change is needed; the rest use `;H,FN,…`.
 
 > Diagnostic: CLI `#L20` / `#L21` send a test HCR command straight to S3 / S4, bypassing config and mapping — handy for isolating wiring vs. config issues. See [[CLI Commands]].
 
@@ -85,7 +95,7 @@ Each HCR action carries a **function**, an **emotion/audio channel**, and a **tr
 Fire an MP3 Trigger. The **destination is global** — set once in **Config → MP3 Trigger**:
 
 - **WCB** — unicast a `;A,…` command to a WCB ID **1–20** whose own MP3 driver does the serial work (configured there with `?MP3,S<port>`).
-- **Serial** — local port **S3/S4**; NaviCore speaks the MP3 Trigger v2 protocol directly (set the port to 38400 baud).
+- **Serial** — local port **S3/S4/S5**; NaviCore speaks the MP3 Trigger v2 protocol directly (set the port to 38400 baud).
 
 | fn | Function | arg |
 |----|----------|-----|
@@ -104,9 +114,35 @@ Fire an MP3 Trigger. The **destination is global** — set once in **Config → 
 
 Write a raw command string to an aux serial port.
 
-- **Port:** **S3** or **S4** (set its baud in **Config → Aux Serial**).
+- **Port:** **S3**, **S4**, or **S5** (set its baud in **Config → Aux Serial**).
 - **Command:** any string; the dispatcher appends a carriage return.
-- *(The old "S5" target is gone — GPIO9 is now SBUS OUT.)*
+
+> The stored value is always `S3`/`S4`/`S5`, but the board silkscreen differs: the NaviCore v2 PCB labels these **Serial 1/2/3**, while WCB 3.2 uses the **Serial 3/4/5** headers. On WCB 3.2, S5 rides the Serial 5 header (GPIO9/10) — freed when SBUS OUT moved from GPIO9 to GPIO4. HCR, MP3, and WLED actions can target S5 as well.
+
+---
+
+## WLED
+
+Fire a lighting command at a WLED controller. The command is a `;L<id>,<verb>` string authored in the **Command Library** — e.g. `;L1,ON` or `;L2,PS,3`. The **id (1–9)** selects a slot in the global **WLED routing table** (Config → WLED); each id routes independently:
+
+- **Local** — a WLED wired to this board's aux port **S3/S4/S5**. NaviCore emits byte-identical JSON to what a WCB would send, so a locally-wired strip behaves the same.
+- **Remote** — forwarded over the WCB network to a WCB ID **1–20**, whose own router drives its WLED.
+
+A bare `;L,<verb>` (id 0) acts on the lowest-id **local** WLED slot. See [[WLED and HCR Audio]] for verbs and the routing table.
+
+---
+
+## Record & Replay
+
+Capture a live control session and play it back. Three action types drive it:
+
+| Type | Meaning |
+|------|---------|
+| **Record** | Toggle recording on/off. An optional clip name is stored for the clip library. |
+| **Play** | Load and play a clip; a **loop** flag replays it continuously (off = once). Press again to stop. |
+| **Stop** | Explicit halt — saves an in-progress recording, or stops playback. |
+
+Record / Play / Stop all defer to the main loop, so triggering one remotely (over WCB) is safe. See [[Record and Replay]].
 
 ---
 
@@ -116,4 +152,4 @@ Any action can carry a **delay** (ms). Delayed actions are queued (up to 8 pendi
 
 ---
 
-### Next: [[WCB Network]] · [[Config Tool Guide]]
+### See also: [[Action Editor and Command Library]] · [[Maestro Setup]] · [[WLED and HCR Audio]] · [[Record and Replay]] · [[WCB Network]]
