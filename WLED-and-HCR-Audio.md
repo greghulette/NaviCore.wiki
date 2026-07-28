@@ -101,7 +101,7 @@ An HCR action carries a **function** (`fn`), a **channel** (`chan` — an emotio
 
 **Emotion channel** (fn 2/3/4): `0` = Happy, `1` = Sad, `2` = Mad, `3` = Scared.
 
-> ⚠️ The old *"emotion 4 = Overload"* shortcut on Trigger/Stimulate is **gone** — WcbCmd rejects `chan 4`, so a chan‑4 action is silently dropped. Use the **fn 5 (Overload)** function instead.
+> ⚠️ Emotion channel **4 (Overload)** isn't valid on Trigger/Stimulate — WcbCmd rejects `chan 4` and the action is silently dropped. Use **fn 5 (Overload)** instead.
 
 > **Audio‑channel enums differ by fn.** For PlayWAV/StopWAV/SetVolume (fn 14/16/17) it's `0=V, 1=A, 2=B` (and `3 = All` for SetVolume). For Volume Up/Down (fn 18/19) the encoding is **deliberately offset**: `0 = All`, then V/A/B = `1/2/3`. Legacy Volume actions carry `chan 0` meaning **All**, so don't "fix" one to match the other.
 
@@ -150,7 +150,7 @@ This editor is kept for backward compatibility; new HCR (and MP3) actions are me
 - A **local** HCR fade only runs on a local serial destination; a WCB destination (or moving to one mid‑fade) cancels the local ramp — the remote WCB runs its own.
 - The fn 18/19 volume‑channel encoding (`0 = All`) **deliberately differs** from the fn 14/16/17 audio enum (`0 = V, 3 = All`).
 - HCR has **no volume readback** — the shadow seeds to 50 and is only exact after the first SetVolume.
-- HCR over WCB is **unicast only**; the receiving WCB must have its port set via `?HCR,PORT`, and the old `wcbPort` field is ignored.
+- HCR over WCB is **unicast only**; the receiving WCB routes it to its own port, set via `?HCR,PORT`.
 - HCR is **fire‑and‑forget**: query/poll functions are intentionally not implemented, and NaviCore formats the bytes itself via WcbCmd rather than using the HCRVocalizer library.
 - **WcbCmd** is a shared library compiled by both NaviCore and the WCB, and it exists as two physical copies. If the versions drift, the same command can emit different device bytes; CI floats the GitHub version (currently `0.7.0`).
 

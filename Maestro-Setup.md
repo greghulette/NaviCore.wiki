@@ -83,7 +83,7 @@ You author these commands in the **Action Editor → Command Library** from one 
 
 ---
 
-## Easing (formerly smoothing)
+## Easing
 
 Easing ramps a servo's speed and acceleration in the Maestro's own hardware (an S‑curve) so moves glide instead of snapping. It is configured in the **Smoothing Profiles** tab.
 
@@ -95,7 +95,7 @@ Easing ramps a servo's speed and acceleration in the Maestro's own hardware (an 
 
 ### Priority: local‑first, with an opt‑in switch override
 
-The old binary *Snappy* toggle is gone. Easing now resolves by priority:
+Easing resolves by priority:
 
 - A **knob or script that has its own easing wins** by default.
 - A knob/script with **no** easing follows the switch's **active easing** (`setEasing`).

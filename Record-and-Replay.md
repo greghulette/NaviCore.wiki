@@ -166,7 +166,7 @@ Click **📈** on a clip row to open the SVG timeline editor. It:
 
 ## Limitations and gotchas
 
-- **Persistence requires the 16 MB build.** On the old 4 MB table clips live only in RAM and are lost on reboot; the enabling change arrives only via a full flash, not an app‑only OTA.
+- **Persistence requires the 16 MB partition build.** On a RAM‑only build, clips are lost on reboot; the persistent `clips` partition comes only from a full flash, not an app‑only OTA.
 - **Clips are not self‑describing.** The stored header is only `{magic, version, mode, count, durationMs}`. Replay depends on the board's **current** live routing, volume, and servo state — the servo home used for ease‑in is read live at replay start, and volume/destination shadows are not restored. Replaying a clip on a differently‑configured board (or after routing changes) may mis‑route or mis‑anchor.
 - **MP3 NEXT / PREV are not deterministic on replay** — they advance relative to the module's live track pointer, which NaviCore doesn't shadow. Use absolute "Play track *N*" in recorded routines.
 - **Playing a missing clip does nothing.** A named Play that isn't on the board won't fall back to a stale in‑RAM clip.

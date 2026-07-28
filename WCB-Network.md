@@ -41,7 +41,7 @@ Because a Maestro is addressed by its device number on both paths, **every Maest
 
 ## HCR & MP3 over WCB
 
-- **HCR over WCB** is **unicast** to one WCB ID (1–20). NaviCore sends it as an ETM `;H` command; the serial port is chosen **on the receiving WCB** via `?HCR,PORT` (not on NaviCore — the legacy port field is ignored by the firmware and no longer shown), and that WCB's HCR driver writes to its locally wired vocalizer. Broadcast isn't supported — an HCR vocalizer is a single device at a known WCB.
+- **HCR over WCB** is **unicast** to one WCB ID (1–20). NaviCore sends it as an ETM `;H` command; the serial port is chosen **on the receiving WCB** via `?HCR,PORT` (not on NaviCore), and that WCB's HCR driver writes to its locally wired vocalizer. Broadcast isn't supported — an HCR vocalizer is a single device at a known WCB.
 - **MP3 over WCB** is **unicast** to one WCB ID; that WCB's own MP3 driver (set up there via `?MP3,S<port>`) does the serial work.
 
 Set both destinations in their respective config tabs. See [[WLED and HCR Audio]] and [[Actions Reference]].

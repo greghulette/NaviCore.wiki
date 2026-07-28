@@ -52,7 +52,7 @@ Each slot also has a **Pololu device number**, which **must match** the number s
 Fire an HCR vocalizer command. The **destination is global** — set once in **Config → HCR**, every HCR action shares it:
 
 - **Serial** — local port **S3**, **S4**, or **S5** (9600 baud typical).
-- **WCB** — unicast to a WCB ID **1–20**. The vocalizer's serial port is configured **on that WCB** (via `?HCR,PORT`); NaviCore no longer sends it. (HCR over WCB is unicast only — broadcast isn't supported.)
+- **WCB** — unicast to a WCB ID **1–20**. The vocalizer's serial port is configured **on that WCB** (via `?HCR,PORT`); NaviCore doesn't send it. (HCR over WCB is unicast only — broadcast isn't supported.)
 
 Each HCR action carries a **function**, an **emotion/audio channel**, and a **track/value**:
 
@@ -117,7 +117,7 @@ Write a raw command string to an aux serial port.
 - **Port:** **S3**, **S4**, or **S5** (set its baud in **Config → Aux Serial**).
 - **Command:** any string; the dispatcher appends a carriage return.
 
-> The stored value is always `S3`/`S4`/`S5`, but the board silkscreen differs: the NaviCore v2 PCB labels these **Serial 1/2/3**, while WCB 3.2 uses the **Serial 3/4/5** headers. On WCB 3.2, S5 rides the Serial 5 header (GPIO9/10) — freed when SBUS OUT moved from GPIO9 to GPIO4. HCR, MP3, and WLED actions can target S5 as well.
+> The stored value is always `S3`/`S4`/`S5`, but the board silkscreen differs: the NaviCore v2 PCB labels these **Serial 1/2/3**, while WCB 3.2 uses the **Serial 3/4/5** headers. On WCB 3.2, S5 rides the Serial 5 header (GPIO9/10). HCR, MP3, and WLED actions can target S5 as well.
 
 ---
 

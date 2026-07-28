@@ -52,7 +52,7 @@ When `failsafe` clears (link restored), the matrix is re‑armed from a clean st
 3. You should see the state flip to **FAILSAFE**, the servos **stay put** (no jump), and no actions fire.
 4. Power the transmitter back on → state returns to receiving, and control resumes. A button held during the outage does **not** fire on recovery until released and pressed again.
 
-> The monitor tells two loss cases apart. If your receiver keeps emitting frames with the failsafe bit set, the SBUS dot turns red and reads **FAILSAFE**. If frames stop arriving entirely — a receiver that goes silent, or a laptop that was asleep — the dot instead reads **No data — link idle** after about `4` s, and it re-checks the instant the tab regains focus. So a slept laptop no longer shows a false "receiving" green while the transmitter is off.
+> The monitor tells two loss cases apart. If your receiver keeps emitting frames with the failsafe bit set, the SBUS dot turns red and reads **FAILSAFE**. If frames stop arriving entirely — a receiver that goes silent, or a laptop that was asleep — the dot instead reads **No data — link idle** after about `4` s, and it re-checks the instant the tab regains focus. So a slept laptop won't show a false "receiving" green while the transmitter is off.
 
 If servos *do* jump to a pose or actions fire on power‑off, your receiver may be sending hold‑last‑position failsafe frames that don't set the failsafe bit — check the receiver's failsafe configuration so it flags failsafe (or stops output) on loss.
 

@@ -8,7 +8,7 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 
 - **Use Chrome or Edge** on desktop. Firefox and Safari don't support the Web Serial API.
 - **Connect** opens a method modal — pick **USB** for a direct tether, **Via WCB** to relay through a USB‑tethered WCB gateway, or **Shared port** to join a port another same‑origin browser tab already owns. See [[Connecting]].
-- Only one program can hold the raw serial port — but a second config‑tool (or WCB Wizard) tab on the **same origin** now *shares* one port instead of conflicting, so you don't have to close it; use **Shared port** to join. A non‑sharing program (Arduino IDE Serial Monitor, another terminal) still blocks the port — close that.
+- Only one program can hold the raw serial port — but a second config‑tool (or WCB Wizard) tab on the **same origin** can *share* one port instead of conflicting, so you don't have to close it; use **Shared port** to join. A non‑sharing program (Arduino IDE Serial Monitor, another terminal) still blocks the port — close that.
 - Re‑plug the USB cable and click **Connect** again, then pick the port. A **charge‑only cable** won't enumerate a data port — use a data cable.
 - After a manual reboot the native‑USB port re‑enumerates — just click **Connect** again. (After a *flash* the tool reconnects on its own; if that ever times out it tells you to click Connect.)
 
@@ -42,7 +42,7 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 1. Run **`#L20`** (S3) or **`#L21`** (S4) — sends a test phrase straight to the port, bypassing config.
    - **HCR responds** → the wiring is fine; the issue is config/mapping. Check **Config → HCR** destination (transport + port/WCB ID) is saved, and that your button is actually mapped to an HCR action.
    - **No response** → wiring: confirm NaviCore **TX → HCR RX** (GPIO15 for S3, GPIO17 for S4), common **ground**, correct voltage, and the right **baud** (HCR = 9600) in Config → Aux Serial.
-- For **HCR over WCB**: it's **unicast only** — the destination is a WCB ID **1–20** (broadcast isn't supported). NaviCore no longer specifies a port; it sends `;H,…` and the receiving WCB routes it to its **own** configured HCR port (set on that WCB with `?HCR,PORT`). See [[WLED and HCR Audio]].
+- For **HCR over WCB**: it's **unicast only** — the destination is a WCB ID **1–20** (broadcast isn't supported). NaviCore sends `;H,…` and the receiving WCB routes it to its **own** configured HCR port (set on that WCB with `?HCR,PORT`). See [[WLED and HCR Audio]].
 
 ## MP3 Trigger doesn't play
 

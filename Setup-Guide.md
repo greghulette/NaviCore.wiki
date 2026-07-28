@@ -193,15 +193,15 @@ If a remote Maestro "does nothing," this is almost always why. See [[WCB Network
 
 **Save to Board** sends the config (`SET_CONFIG`) and the firmware writes it to **flash as a single `/config.json` file on LittleFS**. The board replies with an ACK — the tool waits for it.
 
-What changed (and what it means for you):
+A few things to know about saving:
 
-- **No more per‑mode size wall.** Older firmware stored config in NVS with a hard 4000‑byte‑per‑section limit that could silently drop a densely‑mapped mode. LittleFS removes that — config is one file, written atomically.
+- **One atomic file.** Config is a single `/config.json` on LittleFS, written atomically — there's no per‑mode size wall, so a densely‑mapped mode can't be silently dropped.
 - **Your existing config carries over.** The first boot after updating to the LittleFS firmware auto‑migrates your old NVS config; you'll see `migrated existing config: NVS -> LittleFS` in the serial log, then `RC config loaded from LittleFS.` on later boots.
-- **Save big configs over USB.** Practical ceilings: **~50 KB over USB**, **~15 KB over the WCB bridge** (the WCB fragmenter cap). Realistic configs are far under both, but if you push a huge one, use USB.
+- **Size ceilings:** **~50 KB over USB**, **~15 KB over the WCB bridge** (the fragmenter cap). Realistic configs are far under both; if you push a huge one, use USB.
 - **Baud changes apply live** (no reboot). **WCB‑network changes need a reboot.**
 - **Refresh** re‑reads from the board · **Restore Defaults** resets · **Export/Import** for backup and cloning.
 
-> A failed save is now **reported** (`ACK ok:false`) instead of silently dropping data, and the live config in RAM is never corrupted by a bad write.
+> A failed save is **reported** (`ACK ok:false`) rather than silently dropping data, and the live config in RAM is never corrupted by a bad write.
 
 ![The header bar — Connect / Via WCB / Refresh / Save / Config / Export / Import / Terminal, with connected status](images/menu_header.png)
 
@@ -247,7 +247,7 @@ Full details: **[[Troubleshooting]]**.
 
 ## Still‑wanted screenshots
 
-The walkthrough above is now illustrated. A handful more would round it out:
+The walkthrough above is illustrated. A handful more would round it out:
 
 - **Hardware photos** — the WCB v3.2 board labeled (USB‑C OTG port, SBUS‑in, GPIO6 Maestro bus), the receiver→SBUS wire, and the **GPIO0 4.7k pull‑up** mod.
 - **Pololu Maestro Control Center** — the device‑number / serial‑settings screen (see [[Maestro Setup]]).

@@ -89,7 +89,7 @@ Once connected, the controller streams a few message types. The rates are:
 | Stream | Rate | Interval | Notes |
 |--------|:----:|:--------:|-------|
 | `rc_hb` (heartbeat) | 0.5 Hz | `HB_INTERVAL_MS = 2000` | Always on — lets the Wizard discover the RC even when nothing's monitoring. |
-| `rc_ch` (channels) | 20 Hz | `CH_INTERVAL_MS = 50` | Gated on an active subscriber; carries **24** channel values. Raised from the old 5 Hz. |
+| `rc_ch` (channels) | 20 Hz | `CH_INTERVAL_MS = 50` | Gated on an active subscriber; carries **24** channel values. |
 | `PWM_UPDATE` (Direct USB) | 20 Hz | `WS_MONITOR_INTERVAL_MS = 50` | The direct‑cable equivalent of `rc_ch`. |
 
 `rc_ch` is **subscriber‑gated**: it only broadcasts while inbound JSON has arrived within `WCB_SUBSCRIPTION_MS = 15000` ms, so a Direct‑USB‑only network (which never pings over WCB) never starts it and no ESP‑NOW airtime is wasted. The tool's 10 s keep‑alive `PING` holds the subscription open while you passively watch the channel grid.
@@ -130,7 +130,7 @@ A link that dies on its own — host sleep/hibernate, an unplugged cable, a boar
 
 Channel calibration is **Direct‑USB only**. If Via WCB (or shared port, which forces Via WCB) is active, the **Calibrate** button alerts and refuses — you must Disconnect, uncheck **Via WCB**, plug USB into the RC's OTG port, Connect, then Calibrate. This is enforced both by an explicit block and by wiring: only the Direct‑USB `PWM_UPDATE` handler feeds the live calibration display; the `rc_ch` handler never does.
 
-> The block's on‑screen text still cites *"5 Hz"* for Via WCB and *"~30 Hz"* for Direct USB. Both figures are stale — both transports now run at **20 Hz** — but the Direct‑USB‑only requirement itself still stands.
+> Calibration needs a direct USB connection — it's blocked over Via WCB and shared-port. Connect the RC over USB to calibrate.
 
 ---
 
