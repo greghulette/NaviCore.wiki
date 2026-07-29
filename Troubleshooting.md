@@ -12,6 +12,15 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 - Re‑plug the USB cable and click **Connect** again, then pick the port. A **charge‑only cable** won't enumerate a data port — use a data cable.
 - After a manual reboot the native‑USB port re‑enumerates — just click **Connect** again. (After a *flash* the tool reconnects on its own; if that ever times out it tells you to click Connect.)
 
+## A WCB misbehaves — no name, missing from WCB Status, verbs ignored
+
+Most "one WCB acts different from the others" problems trace to **old WCB firmware**. NaviCore needs remote WCBs on **6.2.0 or newer** — run `?version` on the board's serial to check, and update anything older. Symptoms of a stale board:
+
+- **Shows as bare "WCB N" with no name** in the WCB Status panel while others show names — the board isn't advertising its alias over WDP (or has no alias set). NaviCore falls back to `?WHOAMI` a few times, then leaves it unnamed. Set an alias on the board and update its firmware.
+- **Missing from the mesh WCB Status** or slow to appear — pre‑6.2 discovery/heartbeat gaps.
+- **HCR/Maestro readable verbs do nothing** — the board's firmware predates the native verb parser; see the verb notes in [[Actions Reference]] and [[Maestro Setup]].
+- **Via WCB replies don't come back** through a relay board — the relay needs a recent build to register NaviCore for replies.
+
 ## No SBUS / "SBUS not OK" in the monitor
 
 - Confirm the receiver's SBUS line is on **GPIO5**, with **common ground** and correct receiver power.

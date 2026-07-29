@@ -15,7 +15,9 @@ End‑to‑end: from a bare WCB board to a fully configured droid controller. Th
 | **USB‑C cable** | For flashing and for the config tool |
 | **Chrome or Edge (desktop)** | The config tool uses **Web Serial** — Firefox/Safari won't work |
 | *(optional)* Pololu Maestro(s) | Servo control, local or remote — see [[Maestro Setup]] |
-| *(optional)* Other WCBs, HCR vocalizer, MP3 trigger | Remote action targets |
+| *(optional)* Other WCBs, HCR vocalizer, MP3 trigger | Remote action targets — **on WCB firmware 6.2.0 or newer** (see below) |
+
+> ⚠️ **Remote WCBs must run firmware 6.2.0 or newer.** NaviCore's readable HCR/Maestro verbs, the mesh **WCB Status** panel, per‑board name discovery, and the **Via WCB** relay all rely on capabilities in WCB 6.2+. Older boards still take basic commands but miss these — update them and check with `?version` on the board's serial.
 
 ---
 
