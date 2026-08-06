@@ -49,7 +49,7 @@ Most "one WCB acts different from the others" problems trace to **old WCB firmwa
 ## HCR is silent
 
 1. Run **`#L20`** (S3) or **`#L21`** (S4) — sends a test phrase straight to the port, bypassing config.
-   - **HCR responds** → the wiring is fine; the issue is config/mapping. Check **Config → HCR** destination (transport + port/WCB ID) is saved, and that your button is actually mapped to an HCR action.
+   - **HCR responds** → the wiring is fine; the issue is config/mapping. Check the **Config → Audio → HCR Vocalizer** destination (transport + port/WCB ID) is saved, and that your button is actually mapped to an HCR action.
    - **No response** → wiring: confirm NaviCore **TX → HCR RX** (GPIO15 for S3, GPIO17 for S4), common **ground**, correct voltage, and the right **baud** (HCR = 9600) in Config → Aux Serial.
 - For **HCR over WCB**: it's **unicast only** — the destination is a WCB ID **1–20** (broadcast isn't supported). NaviCore sends `;H,…` and the receiving WCB routes it to its **own** configured HCR port (set on that WCB with `?HCR,PORT`). See [[WLED and HCR Audio]].
 

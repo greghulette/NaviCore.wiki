@@ -139,6 +139,7 @@ Each action has a **type**, one of `wcb_unicast`, `wcb_broadcast`, `maestro`, `s
 | `serial` | Writes the command to local aux port `S3`, `S4`, or `S5` |
 | `hcr` | HCR vocalizer (destination `config.hcrDest`) |
 | `mp3` | MP3 Trigger (destination `config.mp3Dest`) |
+| `dfplayer` | DFPlayer Mini (destination `config.dfpDest`) |
 | `wled` | WLED — routed by the WLED id in the command |
 | `record` / `play` / `stop` | Controller-local record & replay (below) |
 

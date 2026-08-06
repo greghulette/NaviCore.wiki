@@ -179,15 +179,15 @@ If a remote Maestro "does nothing," this is almost always why. See [[WCB Network
 
 ## 8. Destinations & WCB network
 
-- **HCR** and **MP3** actions use a **global destination** (set once in **Config → HCR** / **Config → MP3 Trigger**), so every HCR/MP3 action shares one wiring. HCR functions (emotions, muse, WAV playback, volume, override) are in [[Actions Reference]]. Audio setup in depth: [[WLED and HCR Audio]].
+- **HCR** and **MP3** actions use a **global destination** (set once in **Config → Audio**), so every HCR/MP3 action shares one wiring. HCR functions (emotions, muse, WAV playback, volume, override) are in [[Actions Reference]]. Audio setup in depth: [[WLED and HCR Audio]].
 - **WLED** actions are different — they route through a **per‑id destination table** (Config → **WLED Lighting**), up to **4 slots**. Each slot pairs a WLED **id (1–9)** — the id your `;L<id>,VERB` actions address — with either a **Local** aux serial port (**S3/S4/S5**) or a **Remote WCB** (the command is forwarded over ESP‑NOW). WLED wants **115200 baud**, which only **S3** (the hardware UART) drives reliably. See [[WLED and HCR Audio]].
 - **WCB Network** (Config → WCB Network) sets the ESP‑NOW credentials, the **mesh WiFi channel** (1–13), and this controller's device ID. The channel **must match every other WCB on the mesh** — the ESP32 has one radio, so a mismatch leaves this RC silently unreachable. The RC always claims device ID **20**. **Network changes (credentials, channel, device ID) need a reboot** to take effect. See [[WCB Network]].
 
-![Config → HCR — the global HCR destination and transport every HCR action shares](images/settings_hcr.png)
+![Config → Audio — the global HCR destination and transport every HCR action shares](images/settings_hcr.png)
 
 ![Config → WCB Network — ESP‑NOW credentials and this controller's device ID](images/settings_wcb.png)
 
-![Config → MP3 Trigger — the global MP3 destination](images/settings_mp3_player.png)
+![Config → Audio — the global MP3 Trigger and DFPlayer destinations](images/settings_mp3_player.png)
 
 ---
 

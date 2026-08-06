@@ -41,7 +41,7 @@ If SBUS isn't healthy (no frames, lost frames, or stale data), the monitor flags
 
 ## Mapping controls
 
-Open **Config** (gear) to reach the tabs: **General**, **Channels**, **Logical Buttons**, **Transmitter**, **WCB Network**, **HCR**, **MP3 Trigger**, **Maestro**, **WLED**, **Smoothing**, **Baud Rates**, and **Firmware**.
+Open **Config** (gear) to reach the tabs: **General**, **Channels**, **Logical Buttons**, **Transmitter**, **WCB Network**, **Audio**, **Maestro**, **WLED**, **Smoothing**, **Baud Rates**, and **Firmware**. **Audio** holds all three sound destinations — HCR vocalizer, MP3 Trigger, and DFPlayer Mini.
 
 A few tabs beyond the transmitter mapping:
 

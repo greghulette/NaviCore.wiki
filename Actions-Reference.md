@@ -49,7 +49,7 @@ Each slot also has a **Pololu device number**, which **must match** the number s
 
 ## HCR (Human‑Cyborg Relations vocalizer)
 
-Fire an HCR vocalizer command. The **destination is global** — set once in **Config → HCR**, every HCR action shares it:
+Fire an HCR vocalizer command. The **destination is global** — set once in **Config → Audio → HCR Vocalizer**, every HCR action shares it:
 
 - **Serial** — local port **S3**, **S4**, or **S5** (9600 baud typical).
 - **WCB** — unicast to a WCB ID **1–20**. The vocalizer's serial port is configured **on that WCB** (via `?HCR,PORT`); NaviCore doesn't send it. (HCR over WCB is unicast only — broadcast isn't supported.)
@@ -92,7 +92,7 @@ Each HCR action carries a **function**, an **emotion/audio channel**, and a **tr
 
 ## MP3 Trigger (SparkFun v2.x)
 
-Fire an MP3 Trigger. The **destination is global** — set once in **Config → MP3 Trigger**:
+Fire an MP3 Trigger. The **destination is global** — set once in **Config → Audio → MP3 Trigger**:
 
 - **WCB** — unicast a `;A,…` command to a WCB ID **1–20** whose own MP3 driver does the serial work (configured there with `?MP3,S<port>`).
 - **Serial** — local port **S3/S4/S5**; NaviCore speaks the MP3 Trigger v2 protocol directly (set the port to 38400 baud).
@@ -107,6 +107,43 @@ Fire an MP3 Trigger. The **destination is global** — set once in **Config → 
 | VOL | Set volume | 0 = loudest … 64 = inaudible |
 | VOLUP | Volume up | — |
 | VOLDN | Volume down | — |
+
+---
+
+## DFPlayer Mini
+
+Fire a DFPlayer Mini (DFRobot, or one of the YX5300 / MH2024K clones) — the other sound board NaviCore can drive. The **destination is global** — set once in **Config → Audio → DFPlayer Mini**:
+
+- **Serial** — local port **S3/S4/S5**; NaviCore speaks the DFPlayer's own protocol directly. **Set that port to 9600 baud** — the module supports nothing else, and the tool warns if it doesn't match.
+- **WCB** — unicast a `;D,…` command to a WCB ID **1–20** whose own DFPlayer driver does the serial work (configured there with `?DFP,S<port>`).
+
+You can run a DFPlayer and an MP3 Trigger at the same time, on different ports. They are separate action types.
+
+| fn | Function | args |
+|----|----------|------|
+| Play track | Play by global index | 1–2999 |
+| Play folder/track | Play `/<folder>/<track>.mp3` | folder 1–99, track 1–255 |
+| Play /MP3 folder | Play from the reserved `/MP3` folder | 1–9999 |
+| Stop | Stop playback | — |
+| Next / Previous | Skip forward / back | — |
+| Pause / Resume | Pause and resume | — |
+| Set volume | **0 = silent … 30 = loudest** | 0–30 |
+| Volume up / down | Step by 2 | — |
+| Loop track | Repeat one track forever | 1–2999 |
+| Loop all | Loop the whole card | Off / On |
+| Loop folder | Loop one folder | 1–99 |
+| Random | Play a random track | — |
+| Set EQ | Normal / Pop / Rock / Jazz / Classic / Bass | — |
+| Select device | USB / SD card / AUX / Sleep / Flash | — |
+| Reset module | Reset the DFPlayer | — |
+
+> **The volume scale is backwards from the MP3 Trigger's.** A DFPlayer uses **0 = silent, 30 = loudest**; an MP3 Trigger uses **0 = loudest, 64 = inaudible**. Never copy a volume number from one to the other.
+
+> **A DFPlayer ignores commands for ~1.5–3 seconds after power-on.** If you want sound at boot, give the action a delay of at least 3000 ms — otherwise it is silently dropped.
+
+> **Organise the SD card as `/01/001.mp3`, `/01/002.mp3`, …** and use *Play folder/track*. It is the only addressing mode that stays stable when you add files later — *Play track* uses the card's internal write order, which reshuffles.
+
+> Clone modules vary. `Random`, `Set EQ` and `Loop folder` do nothing on some of them; everything else is reliable.
 
 ---
 

@@ -26,6 +26,7 @@ This is the full structure of NaviCore's configuration object — the `data` pay
   "knobs":      { … },          // analog sources (knobs / sliders / gimbal axes)
   "hcrDest":    { … },          // global HCR destination
   "mp3Dest":    { … },          // global MP3 Trigger destination
+  "dfpDest":    { … },          // global DFPlayer Mini destination
   "maestros":   [ … ],          // 8 Maestro-location slots
   "wledSlots":  [ … ],          // per-id WLED routing table
   "auxBaud":    { … },          // S3 / S4 / S5 / local-Maestro baud
@@ -146,6 +147,7 @@ Used inside `mappings` tiers (`t1/t2/t3`) and switch positions (`p0/p1/p2`). Eve
 | `serial` | `port` ("S3"/"S4"), `cmd` | CR appended on send |
 | `hcr` | `fn`, `chan`, `track` | destination is global (`hcrDest`) |
 | `mp3` | `fn`, `track` | destination is global (`mp3Dest`) |
+| `dfplayer` | `fn`, `chan`, `track` | destination is global (`dfpDest`) |
 | `wled` | `cmd` (`;L<id>,<verb>`) | per-id routing is global (`wledSlots`); id 0 = lowest local slot. See [[WLED and HCR Audio]] |
 | `record` | `cmd` (clip name) | toggle recording. See [[Record and Replay]] |
 | `play` | `cmd` (clip name), `fn` (loop: 0=once, 1=repeat) | play a recorded clip |
@@ -169,6 +171,9 @@ Used inside `mappings` tiers (`t1/t2/t3`) and switch positions (`p0/p1/p2`). Eve
 // or:      { "transport": "wcb", "target": "5", "wcbPort": 2 }
 
 "mp3Dest": { "transport": "serial", "port": "S4" }
+// or:      { "transport": "wcb", "target": "2" }
+
+"dfpDest": { "transport": "serial", "port": "S3" }   // the port must be at 9600 baud
 // or:      { "transport": "wcb", "target": "2" }
 
 "maestros": [                   // exactly 8 entries, slots 1-8

@@ -11,9 +11,11 @@ Two device families a NaviCore button, switch, or knob action can drive: **WLED*
 For both device families the action holds only *what to do*:
 
 - **WLED** — an `RA_WLED` action stores a `;L<id>,<verb>` string. Where WLED *id* physically lives is a per‑id table (`wledSlots`) edited in the **WLED** tab.
-- **HCR** — an `RA_HCR` action stores a numeric `fn` / `chan` / `track`. Where the vocalizer physically lives is **one** global setting (`hcrDest`) edited in the **HCR** tab.
+- **HCR** — an `RA_HCR` action stores a numeric `fn` / `chan` / `track`. Where the vocalizer physically lives is **one** global setting (`hcrDest`) edited in the **Audio** tab.
 
-The actual device bytes come from the **WcbCmd** library (currently `v0.7.0`), compiled by **both** NaviCore and the WCB firmware. It ships `WcbWled`, `WcbHcr`, `WcbHcrFade`, `WcbMaestro`, and `WcbMp3`. Because the same translator runs on both ends, one saved command produces the exact same bytes at the device whether it went out a NaviCore aux port or rode the ESP‑NOW mesh to a WCB. CI installs the library straight from the `greghulette/WcbCmd` GitHub repo.
+The **Audio** tab holds every sound destination together: the HCR vocalizer, the MP3 Trigger, and the DFPlayer Mini. Each is one setting you make once. For the two sound boards see [[Actions Reference]] — and note their volume scales are opposite: an MP3 Trigger runs `0` = loudest … `64` = inaudible, a DFPlayer `0` = silent … `30` = loudest.
+
+The actual device bytes come from the **WcbCmd** library (currently `v0.8.0`), compiled by **both** NaviCore and the WCB firmware. It ships `WcbWled`, `WcbHcr`, `WcbHcrFade`, `WcbMaestro`, `WcbMp3`, and `WcbDfPlayer`. Because the same translator runs on both ends, one saved command produces the exact same bytes at the device whether it went out a NaviCore aux port or rode the ESP‑NOW mesh to a WCB. CI installs the library straight from the `greghulette/WcbCmd` GitHub repo.
 
 ---
 
@@ -65,9 +67,9 @@ At dispatch NaviCore looks the id up in `wledSlots` and routes it:
 
 ## HCR audio (Human‑Cyborg Relations vocalizer)
 
-### The destination (HCR tab)
+### The destination (Audio tab)
 
-Every HCR action shares one global destination, `hcrDest`, chosen in the **HCR** tab:
+Every HCR action shares one global destination, `hcrDest`, chosen in the **Audio** tab:
 
 - **Serial (local)** — pick `S3` / `S4` / `S5`. NaviCore formats the vocalizer's native bytes and writes them straight to that port.
 - **WCB (unicast)** — pick a WCB ID **1–20**. NaviCore sends a `;H,…` command over ETM; the receiving WCB drives its own locally wired vocalizer.
