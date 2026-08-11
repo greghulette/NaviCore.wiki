@@ -25,6 +25,20 @@ By convention an RC controller claims **device ID 20** — the WCB "special‑pe
 
 > ⚠️ **WCB network changes require a reboot.** The WCB client initializes once at startup. Saving new credentials — including the WiFi channel — writes them to `/config.json` on LittleFS, but the running radio keeps using the old values until the board restarts. The tool shows a "dirty / needs reboot" indicator to reflect this — use **REBOOT** (or power‑cycle) after changing them.
 
+### Profiles
+
+A **profile** is a saved snapshot of all six credential values above — a whole **mesh identity** under a name. Profiles let you keep **one** functional config and switch *which mesh the droid joins*, instead of hand‑editing the fields each time. The common use is a bench **Dev** mesh you develop against and the **In‑droid** mesh the finished droid runs on: build and test on one, then flip the identity and it's on the other.
+
+Under **Config → WCB Network → Profiles**:
+
+- **Save current credentials as profile…** stores the fields as they stand now under a name you choose (e.g. `Dev`, `In‑droid`). Up to **6** profiles.
+- **Select a profile** (its radio button) to load it — it fills the credential fields below. It does **not** move the droid yet.
+- **✕** deletes a profile.
+
+Profiles live **in the config** — so they travel with the droid and are included in cloud backups and exports (the passwords come along, encrypted in a backup / plain in a decrypted export). Saving or deleting a profile is a config change like any other; **Save** to store the change on the droid.
+
+> Loading a profile only fills the WCB Network fields. To actually put the droid on that mesh you still **Save over direct USB, then reboot** — the same rule as any credential change. Selecting a profile over **Via WCB** can't switch the mesh you're currently riding.
+
 ---
 
 ## Remote Maestros

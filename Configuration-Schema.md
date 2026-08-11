@@ -183,13 +183,18 @@ Used inside `mappings` tiers (`t1/t2/t3`) and switch positions (`p0/p1/p2`). Eve
 
 "auxBaud": { "S3": 9600, "S4": 38400, "S5": 9600, "maestro": 115200 },
 
-"wcbNetwork": {                 // see [[WCB Network]] — changing these needs a reboot
+"wcbNetwork": {                 // ACTIVE identity — see [[WCB Network]]; changing these needs a reboot
   "macOct2": 0, "macOct3": 0,
   "password": "yourpw",
   "quantity": 4,
   "deviceId": 20,               // RC special-peer slot; leave at 20
   "channel": 1                  // ESP-NOW mesh WiFi channel 1-13 (must match every WCB); reboot to apply
-}
+},
+
+"wcbProfiles": [                // ≤6 saved mesh identities the tool switches between (Dev/In-droid/…)
+  { "name": "Dev", "macOct2": 0, "macOct3": 0, "password": "…",
+    "quantity": 4, "deviceId": 20, "channel": 1 }
+]                               // inert storage; loading one just fills wcbNetwork. See [[WCB Network]]
 ```
 
 > ⚠️ Over the **Via WCB** bridge the firmware ignores incoming `wcbNetwork.deviceId` / `macOct2` / `macOct3` / `password` / `quantity` — changing the transport you're riding on would cut you off. Edit those over **direct USB**. See [[WCB Network]].
