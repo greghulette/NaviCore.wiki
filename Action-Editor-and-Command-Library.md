@@ -51,12 +51,11 @@ The DroidNet library is **version 4.2.0**, generated from C2B5 firmware + WIPDoc
 
 Related boards fold into one collapsible **group**, so the list is a handful of rows rather than a wall of libraries:
 
-- **WCB** — everything the WCB itself understands, seven libraries in one row. It sits at the **top** of the list:
+- **WCB** — everything the WCB itself understands, six libraries in one row. It sits at the **top** of the list:
   - **Stored Sequences** — run, save and clear the sequences kept on a board
   - **HCR Vocalizer**, **MP3 Trigger**, **DFPlayer Mini** — sound
   - **Maestro** — the `;M` sequence trigger plus servo/script verbs
   - **WLED Lighting**
-  - **Native config** — the WCB's own 71 setup/routing/power commands
 - **AstroPixels** — the six AstroPixels boards.
 
 **Maestro (Pololu servo)** stays outside the WCB group, as its own row. The two are easy to mix up, so the split is deliberate: the one *inside* the group is the `;M` verb a WCB routes for you, and the one *outside* is raw Pololu servo traffic aimed at a Maestro slot you configured on the controller.
@@ -66,6 +65,12 @@ Everything else is a single row: HCR (native), CHiRP, FlthyHPs, PSI, R-Series lo
 Two DroidNet boards are hidden in favor of NaviCore's own: `maestro` → **Maestro (via WCB)**, and `maestro-native` → **Maestro (Pololu servo)**.
 
 Board order is pinned, so the list looks the same every time. **Searching ignores all of it** — type in the search box and every section holding a match expands, so you never have to know which library a command lives in.
+
+### What you won't find here
+
+The library is for **actions** — the things you fire from a switch on the transmitter. It deliberately does **not** offer the WCB's setup and configuration commands (hardware version, board number, baud rates, port maps, ETM tuning, debug flags, reboot, erase NVS). Nobody binds a button to those, and putting them one click from an action row is a good way to bind one by accident.
+
+Configure a WCB in the [WCB Wizard](https://github.com/greghulette/Wireless_Communication_Board-WCB/wiki), which is built for it. If you genuinely need a config command as an action, type it straight into the **Command** field — nothing stops you sending it, you just won't find it in the picker.
 
 ---
 
