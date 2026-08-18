@@ -63,6 +63,7 @@ Parameter fields render by type:
 | Param type | Field |
 |------------|-------|
 | Enum | Dropdown showing a friendly label + the underlying code |
+| Stored WCB sequence | Dropdown of the sequences your boards actually hold — see below |
 | Int | Number field with the command's min/max |
 | Servo position | **Two linked fields** — see below |
 | Bool | Checkbox |
@@ -73,6 +74,32 @@ Parameter fields render by type:
 Re-open the builder on a row that already has a command and it **decodes** the wire string back to its library command, dropping you into the composer pre-filled — so re-editing is an *edit*, not a from-scratch pick. Ambiguous templates refuse to guess and send you back to the list. A `;W<wcb>;S<port>` device prefix is stripped before decoding.
 
 You can also skip the builder: **type or paste** a command straight into the **Command** field (max **95** characters). A decoded-command hint (`📚 Board · Command`) appears under the row when the string matches a known library entry.
+
+### Picking a stored WCB sequence
+
+The WCB commands that run or delete a stored sequence — **Run Sequence (short)**
+(`;C<key>`), **Run Sequence (long)** (`;SEQ<key>`) and **Clear Sequence**
+(`?SEQ,CLEAR,<key>`) — show a **dropdown of the sequences your boards actually hold**
+instead of a key you have to spell from memory. NaviCore reads the list off the mesh
+from each online WCB.
+
+- The list is **grouped by board**, because sequences are stored per board. A key that
+  exists on more than one board appears under each.
+- It fills in **automatically** when you open the composer. Press **⟳** to re-read the
+  boards — do that after saving or renaming a sequence in the WCB Wizard.
+- **Type a key manually…** is always at the bottom, for a sequence on a board that is
+  powered off right now, or one you are about to create.
+- A key already on the row is always kept, even if no board reports it, so re-opening
+  the builder never quietly rewrites an action.
+
+Note that the sequence list and the **Send to** destination are independent. Picking
+`wave` from WCB 3's group does not retarget the action at WCB 3 — choose where the
+command goes on the action row as usual. Broadcasting `;C<key>` to all boards is normal
+and fires the sequence on whichever board has it.
+
+If the dropdown says nothing was pulled, the boards are offline, the mesh is
+misconfigured, or those WCBs genuinely have no stored sequences — check the **WCB
+Network** panel first.
 
 ---
 
