@@ -51,14 +51,17 @@ The DroidNet library is **version 4.2.0**, generated from C2B5 firmware + WIPDoc
 
 Related boards fold into one collapsible **group**, so the list is a handful of rows rather than a wall of libraries:
 
-- **WCB** — everything the WCB itself understands, six libraries in one row. It sits at the **top** of the list:
+- **WCB** — everything the WCB itself understands, seven libraries in one row. It sits at the **top** of the list:
   - **Stored Sequences** — run, save and clear the sequences kept on a board
   - **HCR Vocalizer**, **MP3 Trigger**, **DFPlayer Mini** — sound
+  - **Maestro** — the `;M` sequence trigger plus servo/script verbs
   - **WLED Lighting**
   - **Native config** — the WCB's own 71 setup/routing/power commands
 - **AstroPixels** — the six AstroPixels boards.
 
-Everything else is a single row: HCR (native), CHiRP, both Maestro boards, FlthyHPs, PSI, R-Series logics, the magic panels, Uppity Spinner, Roam-A-Dome, and NaviCore's own Record / Play / Stop.
+**Maestro (Pololu servo)** stays outside the WCB group, as its own row. The two are easy to mix up, so the split is deliberate: the one *inside* the group is the `;M` verb a WCB routes for you, and the one *outside* is raw Pololu servo traffic aimed at a Maestro slot you configured on the controller.
+
+Everything else is a single row: HCR (native), CHiRP, FlthyHPs, PSI, R-Series logics, the magic panels, Uppity Spinner, Roam-A-Dome, and NaviCore's own Record / Play / Stop.
 
 Two DroidNet boards are hidden in favor of NaviCore's own: `maestro` → **Maestro (via WCB)**, and `maestro-native` → **Maestro (Pololu servo)**.
 
