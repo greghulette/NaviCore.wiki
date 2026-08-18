@@ -107,6 +107,24 @@ mesh from each online WCB.
 - A key already on the row is always kept, even if no board reports it, so re-opening
   the builder never quietly rewrites an action.
 
+Once a sequence is chosen, **what it actually does** appears underneath — one command per
+line, with any `***` comment after it, exactly as the sequence reads in the WCB Wizard:
+
+```
+WCB 2 · Dome — 3 lines
+;M1,1 ***open the dome
+;t500
+;S5,<CA1021> ***play the sound
+```
+
+It shows the copy on **the board you picked the key from**, which matters: the same key
+can exist on several boards holding completely different commands. Press **⟳** to re-read
+it after editing that sequence in the Wizard.
+
+If a sequence can't be shown, the box says why rather than sitting blank — the board no
+longer has that key, the stored value is too large to read back in one reply, or the board
+did not answer.
+
 Note that the sequence list and the **Send to** destination are independent. Picking
 `wave` from WCB 3's group does not retarget the action at WCB 3 — choose where the
 command goes on the action row as usual. Broadcasting `;C<key>` to all boards is normal
