@@ -35,7 +35,8 @@ Click **📚 Command Builder** on any action row (it reads **📚 Change** once 
 
 The catalog is assembled from three sources at page load:
 
-1. **An inline curated seed** (`navicore-command-library/v1`, version `0.4.0-wled-id`) — always available with zero delay, and the only source under a bare `file://` open. It ships **three boards**:
+1. **An inline curated seed** (`navicore-command-library/v1`, version `0.4.0-wled-id`) — always available with zero delay, and the only source under a bare `file://` open. It ships **four boards**:
+   - **DFPlayer Mini** (`;D,VERB`)
    - **WLED Lighting** (`;L<id>,VERB`)
    - **Maestro (Pololu servo)** — the local/remote servo command set
    - **Maestro (via WCB)** — the `;M` sequence trigger plus servo/script verbs
@@ -48,9 +49,20 @@ The DroidNet library is **version 4.2.0**, generated from C2B5 firmware + WIPDoc
 
 ### Grouping and order
 
-- The six **AstroPixels** boards fold into one collapsible **AstroPixels** group.
-- Two DroidNet boards are hidden in favor of NaviCore's own: `maestro` → **Maestro (via WCB)**, and `maestro-native` → **Maestro (Pololu servo)**.
-- Board order is pinned — audio/servo boards up top, WLED and low-level WCB config at the bottom; unlisted boards sort into the middle.
+Related boards fold into one collapsible **group**, so the list is a handful of rows rather than a wall of libraries:
+
+- **WCB** — everything the WCB itself understands, six libraries in one row. It sits at the **top** of the list:
+  - **Stored Sequences** — run, save and clear the sequences kept on a board
+  - **HCR Vocalizer**, **MP3 Trigger**, **DFPlayer Mini** — sound
+  - **WLED Lighting**
+  - **Native config** — the WCB's own 71 setup/routing/power commands
+- **AstroPixels** — the six AstroPixels boards.
+
+Everything else is a single row: HCR (native), CHiRP, both Maestro boards, FlthyHPs, PSI, R-Series logics, the magic panels, Uppity Spinner, Roam-A-Dome, and NaviCore's own Record / Play / Stop.
+
+Two DroidNet boards are hidden in favor of NaviCore's own: `maestro` → **Maestro (via WCB)**, and `maestro-native` → **Maestro (Pololu servo)**.
+
+Board order is pinned, so the list looks the same every time. **Searching ignores all of it** — type in the search box and every section holding a match expands, so you never have to know which library a command lives in.
 
 ---
 
@@ -77,11 +89,11 @@ You can also skip the builder: **type or paste** a command straight into the **C
 
 ### Picking a stored WCB sequence
 
-The WCB commands that run or delete a stored sequence — **Run Sequence (short)**
-(`;C<key>`), **Run Sequence (long)** (`;SEQ<key>`) and **Clear Sequence**
-(`?SEQ,CLEAR,<key>`) — show a **dropdown of the sequences your boards actually hold**
-instead of a key you have to spell from memory. NaviCore reads the list off the mesh
-from each online WCB.
+Under **WCB → Stored Sequences**, the commands that run or delete a sequence — **Run
+Sequence (short)** (`;C<key>`), **Run Sequence (long)** (`;SEQ<key>`) and **Clear
+Sequence** (`?SEQ,CLEAR,<key>`) — show a **dropdown of the sequences your boards actually
+hold** instead of a key you have to spell from memory. NaviCore reads the list off the
+mesh from each online WCB.
 
 - The list is **grouped by board**, because sequences are stored per board. A key that
   exists on more than one board appears under each.
