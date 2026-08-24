@@ -29,7 +29,8 @@ Quick definitions for the jargon scattered across this wiki.
 | **USB CDC (on boot)** | Native‑USB serial mode on the ESP32‑S3. NaviCore is built with it **enabled**, which frees a hardware UART for SBUS‑out and is why `Serial` is the native USB port. |
 | **Mode** | One of **three** complete mapping sets, chosen by a 3‑position switch (default **SE**). The same button does different things per mode — tripling your control surface. |
 | **Tap window / multi‑tap** | The window (default **500 ms**) NaviCore waits to see if more taps are coming, so single / double / triple taps can each fire different actions. |
-| **Exclusive vs cumulative** | Per‑button tap behavior — *exclusive* fires only the matched tap tier; *cumulative* fires every tier up to it. |
+| **Long press** | A fourth tier per button, fired by **holding** it past the Long Press threshold (default **750 ms**) rather than by tapping. Fires the moment the threshold is crossed, while still held, and always fires alone. |
+| **Exclusive vs cumulative** | Per‑button tap behavior — *exclusive* fires only the matched tap tier; *cumulative* fires every tier up to it. Long press is exempt: it always fires alone. |
 | **Record & Replay / clips** | Capture the droid actions you dispatch into a named **clip**, then replay it with the original timing (`RA_RECORD` / play / stop actions, driven from the command library). Recording buffers into PSRAM; saved clips persist in the dedicated `clips` LittleFS. See [[Record and Replay]]. |
 | **Fragmentation / reassembly** | Splitting an oversized JSON payload (a config) into ESP‑NOW‑sized chunks for Via‑WCB transfer, then rebuilding it on the far side. |
 | **Failsafe / lostFrame** | SBUS link‑health flags. `failsafe` = link gone (NaviCore freezes outputs); `lostFrame` = one missed frame (ignored). See [[Failsafe and Signal Loss]]. |

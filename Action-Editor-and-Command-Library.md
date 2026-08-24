@@ -12,7 +12,7 @@ Open a control's action editor from the mapping grid in the [[Config Tool Guide]
 
 | Control | Tabs | Meaning |
 |---------|------|---------|
-| **Button** | Single tap / Double tap / Triple tap | One **tier** per tap count; each tab shows a live saved-count badge |
+| **Button** | Single tap / Double tap / Triple tap / Long press | One **tier** per gesture; each tab shows a live saved-count badge. Long press is a hold, not a tap count |
 | **Switch** | Position tabs (`p0` / `p1` / `p2`) | SW Down (Mode 1) / SW Mid (Mode 2) / SW Up (Mode 3) |
 | **Knob** | Mode 1 / Mode 2 / Mode 3 | Outputs while the 3-way mode switch is down / mid / up |
 

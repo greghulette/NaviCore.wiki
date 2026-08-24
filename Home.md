@@ -51,7 +51,7 @@
 
 ![Signal flow](images/signal-flow.svg)
 
-The transmitter multiplexes its physical buttons onto a single SBUS channel (the **matrix channel**, default CH7) as discrete PWM bands, and its switches/knobs onto their own channels. NaviCore decodes each SBUS frame, figures out which button was pressed (and how many times — single/double/triple tap), which **mode** the mode‑switch is in (1/2/3), and fires the **actions** you mapped to that button‑in‑that‑mode. Actions go out to a local Maestro on a hardware UART, to remote Maestros/WCBs over ESP‑NOW, to an HCR vocalizer, MP3 trigger, or WLED controller, or to a raw serial port — and you can record a sequence of actions to a clip and replay it on cue. The whole mapping lives in a single `/config.json` file on the board's LittleFS partition and is edited entirely from the browser config tool.
+The transmitter multiplexes its physical buttons onto a single SBUS channel (the **matrix channel**, default CH7) as discrete PWM bands, and its switches/knobs onto their own channels. NaviCore decodes each SBUS frame, figures out which button was pressed (and how — single/double/triple tap, or a long press held past the threshold), which **mode** the mode‑switch is in (1/2/3), and fires the **actions** you mapped to that button‑in‑that‑mode. Actions go out to a local Maestro on a hardware UART, to remote Maestros/WCBs over ESP‑NOW, to an HCR vocalizer, MP3 trigger, or WLED controller, or to a raw serial port — and you can record a sequence of actions to a clip and replay it on cue. The whole mapping lives in a single `/config.json` file on the board's LittleFS partition and is edited entirely from the browser config tool.
 
 ---
 

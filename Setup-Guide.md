@@ -122,10 +122,11 @@ A **mode switch** (1/2/3) lets the *same* control do different things in each mo
 
 ### Buttons + multi‑tap
 - **Click a button** on the graphic to open its editor.
-- Three **tap tiers** — single, double, triple — each with up to **5 actions** ([[Actions Reference]]).
-- **Exclusive** (only the matched tier fires) vs **Cumulative** (single → then double → then triple).
+- Four **tiers** — single, double, triple tap, and **long press** — each with up to **5 actions** ([[Actions Reference]]).
+- **Exclusive** (only the matched tier fires) vs **Cumulative** (single → then double → then triple). **Long press always fires alone**, either way.
 - The **tap window** (how long the board waits for more taps) defaults to **500 ms**. A value below **100 ms** would silently disable multi‑tap, so the firmware rejects it and resets the field to the 500 ms default.
-- **Test without the radio:** **Shift+Click** = single · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple.
+- The **Long Press** threshold (Config → General) defaults to **750 ms** and must sit at least 100 ms above the tap window — the board dispatches the tap tier once the tap window closes, so a lower threshold could never be reached. A too‑low value is raised to *tap window + 250 ms*, and the tool warns you before you save.
+- **Test without the radio:** **Shift+Click** = single · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple · **Shift+Ctrl+Alt+Click** = long press.
 
 ![A button's mapping editor — the single / double / triple tap tiers with their actions, and the exclusive vs cumulative toggle](images/buttton_config.png)
 
@@ -240,6 +241,7 @@ With everything mapped, hit **📋 Cheat Sheet** in the header to generate a pri
 | Port won't connect | Chrome/Edge only; close other apps holding the port; re‑plug native USB |
 | Remote Maestro does nothing | **Kyber forwarding** on the receiving WCB (step 7); device numbers match |
 | Double/triple tap does nothing | Tap window not too small; the multi‑tap tier actually has actions |
+| Long press does nothing | Long Press threshold is above the tap window (a lower value is raised automatically); the `t4` tier actually has actions; you are holding past the threshold, not tapping |
 | Config "won't save" | Save over **USB** (not Via‑WCB) for big configs; watch for an `ACK ok:false` |
 | HCR silent | Global HCR destination + transport; over WCB the receiving board's HCR port |
 

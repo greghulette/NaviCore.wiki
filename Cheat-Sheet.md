@@ -38,7 +38,7 @@ The sheet is a stack of card sections, each of which is omitted when it has noth
 | Section | Contents |
 |---|---|
 | **Transmitter** | Interactive snapshot of your TX diagram (see below). Only appears if the TX diagram is present. |
-| **Buttons** | Grouped by mode, one table per mode, columns **Single tap / Double tap / Triple tap**. |
+| **Buttons** | Grouped by mode, one table per mode, columns **Single tap / Double tap / Triple tap / Long press**. |
 | **Switches** | One row per switch, columns **Down / Mid / Up**. |
 | **Knobs · Sliders · Joysticks** | Columns **Control / Function / Outputs**. |
 | **New-peer event** | The actions that fire when a new WCB joins the mesh. |

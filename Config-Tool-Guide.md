@@ -53,15 +53,17 @@ A few tabs beyond the transmitter mapping:
 ### Buttons
 
 - **Click a button** on the transmitter graphic to open its mapping editor.
-- Each button has **three tap tiers**: single, double, and triple tap. Add up to **5 actions** per tier — build them in the action editor (see [[Actions Reference]] and [[Action Editor and Command Library]]).
+- Each button has **four tiers**: single, double, and triple tap, plus **long press**. Add up to **5 actions** per tier — build them in the action editor (see [[Actions Reference]] and [[Action Editor and Command Library]]).
+- **Long press** fires when you hold the button past the **Long Press** threshold (default **750 ms**, set in Config → General). It fires *the moment you cross the threshold*, while you are still holding — so you know it took — and releasing afterwards does nothing more.
 - **Exclusive vs cumulative**:
   - *Exclusive* — only the matched tier fires (a double‑tap fires the double‑tap actions alone).
   - *Cumulative* — every tier up to the match fires (a double‑tap fires single **then** double).
+  - **Long press always fires alone**, whichever mode you pick. It is a different gesture, not a fourth tap, so the tiers below it are never "passed through" on the way.
 - Mappings are **per mode** — switch the mode tab (1/2/3) to map the same button differently in each mode.
 - The **tap window** (how long the board waits to see if more taps are coming) defaults to **500 ms** and is adjustable.
 
 You can also **fire a button from the tool** to test its mapping without touching the radio:
-- **Shift+Click** = single tap · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple.
+- **Shift+Click** = single tap · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple · **Shift+Ctrl+Alt+Click** = long press.
 
 ### Switches
 

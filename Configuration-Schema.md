@@ -16,6 +16,7 @@ This is the full structure of NaviCore's configuration object — the `data` pay
   "boardType": 0,               // hardware pin profile: 0 = NaviCore v2 PCB, 1 = WCB HW 3.2
   "maeGateMs": 250,             // remote skip-if-running "busy" reply validity / fail-open window (ms)
   "tapWindowMs": 500,           // multi-tap detection window (ms); values < 100 are clamped up to the 500 ms default
+  "holdMs": 750,                // long-press (t4) threshold (ms); must exceed tapWindowMs — a lower value is raised to tapWindowMs + 250, ceiling 5000
   "matrixChannel": 7,           // SBUS channel carrying the button matrix
   "matrixDebounceFrames": 1,    // 1-4; raise on a noisy analog matrix
   "funcBindings": { "mode": 4 },// which switch selects mode (index; 4 = SE by default)
@@ -76,11 +77,14 @@ Only buttons that have actions (or `exclusive:true`) are serialized.
   "t1": [ <action>, … ],        // single-tap actions
   "t2": [ <action>, … ],        // double-tap
   "t3": [ <action>, … ],        // triple-tap
-  "t1note": "open dome"         // optional per-tier caption (also t2note / t3note)
+  "t4": [ <action>, … ],        // long press (held past holdMs)
+  "t1note": "open dome"         // optional per-tier caption (also t2note / t3note / t4note)
 }
 ```
 
-Each tier holds up to **5 actions**, plus an optional `t1note` / `t2note` / `t3note` caption string (round-tripped for display, no runtime effect). See **[Action objects](#action-objects)** below. Exclusive vs. cumulative is explained in [[Config Tool Guide]].
+Each tier holds up to **5 actions**, plus an optional `t1note` / `t2note` / `t3note` / `t4note` caption string (round-tripped for display, no runtime effect). See **[Action objects](#action-objects)** below. Exclusive vs. cumulative is explained in [[Config Tool Guide]].
+
+`t4` is the **long press** and always fires alone, whatever `exclusive` is set to — it is a separate gesture rather than a fourth tap. Any tier is omitted from the file entirely when it has no actions, so an unused `t4` costs nothing.
 
 ---
 

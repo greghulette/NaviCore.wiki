@@ -18,7 +18,7 @@ NaviCore exposes a newline‑delimited **JSON protocol** over its USB serial por
 | `{"type":"CALIB","on":true\|false}` | `{"type":"ACK","ok":true}` | Mute/unmute all action dispatch during calibration. |
 | `{"type":"RESET_DEFAULTS"}` | `{"type":"ACK","ok":true}` | Reload factory defaults. |
 | `{"type":"REBOOT"}` | `{"type":"ACK","ok":true,"msg":"rebooting"}` | ACKs, then restarts after 250 ms. |
-| `{"type":"TRIGGER","mode":1,"btn":3,"tap":1}` | `{"type":"ACK","ok":true}` | Fire a virtual button press. |
+| `{"type":"TRIGGER","mode":1,"btn":3,"tap":1}` | `{"type":"ACK","ok":true}` | Fire a virtual button press. `tap` 1–4 (4 = long press). |
 | `{"type":"WCB_SEND","target":2,"cmd":":PP100"}` | `{"type":"ACK","ok":true}` | Send a WCB command (`target:0` = broadcast, `1`–`WCB_MAX_BOARDS` = unicast). |
 | `{"type":"FORGET_PEER","id":3}` (or `"all":true`) | `{"type":"ACK","of":"FORGET_PEER","ok":true,…}` | Drop a learned / auto‑joined ESP‑NOW peer from the peer table + NVS (one board, or all). |
 | `{"type":"SET_DEBUG_FLAGS","flags":N}` | `{"type":"ACK","ok":true}` | Bitmask gating firmware `[DISPATCH]` logging. |
@@ -108,7 +108,7 @@ While the monitor is active the board emits, ~20×/second:
 {"type":"TRIGGER","mode":1,"btn":3,"tap":1}
 ```
 
-- `mode` 1–3, `btn` 1–36, `tap` 1–3. Out‑of‑range values get a `{"type":"ACK","ok":false,"msg":"bad mode/btn/tap"}` reply. Fires the mapped actions exactly as a physical press would.
+- `mode` 1–3, `btn` 1–36, `tap` 1–4 — where **`tap` 4 is the long press** (tier `t4`), which always fires alone regardless of the mapping's exclusive/cumulative setting. Out‑of‑range values get a `{"type":"ACK","ok":false,"msg":"bad mode/btn/tap"}` reply. Fires the mapped actions exactly as a physical press would.
 - `btn` spans all 36 matrix‑channel slots: `1`–`21` are the physical matrix slots drawn on the TX graphic, `22`–`36` are the 15 logical matrix‑channel bands (the Logical Buttons in the config tool). See [[Configuration Schema]].
 
 ## SET_DEBUG_FLAGS
