@@ -21,6 +21,7 @@ On connect, the tool pings the board (reads its firmware version), pulls the cur
 Both **Via a WCB** and **Shared port** relay through a USB‑connected WCB over ESP‑NOW:
 
 - Large `SET_CONFIG`/`GET_CONFIG` payloads are automatically fragmented to fit ESP‑NOW's ~250‑byte packets, so saving over the bridge is slower than USB but works.
+- A Save over the bridge is capped at **192 fragments**, and the Config window footer shows a live **Mesh push** readout of how much of that budget your next Save needs. It stays low in normal use because only changed branches are sent — it pegs mainly if you Save *without loading from the board first* (no baseline to diff against, so the whole config ships). If it goes red, save over **Direct USB**, which has no fragment cap.
 - **Bootloader/esptool flashing** and **⚡ Update over USB (OTA)** are USB‑only, but **📡 Update over WCB (OTA)** performs a brick‑safe OTA firmware update to the *remote* RC across the bridge — it's enabled only while connected Via WCB. See [[Flashing the Firmware]] and [[Remote Management over WCB]].
 - Some settings can't travel over the bridge (WCB Network fields, calibration) — see the notes below.
 

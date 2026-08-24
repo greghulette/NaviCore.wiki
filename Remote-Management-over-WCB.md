@@ -45,7 +45,7 @@ The tool sends a quiet keep‑alive ping every ~10 s so the controller keeps str
 | See button/switch/knob activity | ✅ | event‑driven trigger/mode notices |
 | **Trigger** a button remotely | ✅ | fires the mapped actions exactly like a physical press |
 | **Load** config (`GET_CONFIG`) | ✅ | fragmented + reassembled |
-| **Save** config (`SET_CONFIG`) | ✅ | the tool sends only the **changed** branches (a diff), so a typical save is a handful of fragments, not the whole config |
+| **Save** config (`SET_CONFIG`) | ✅ | the tool sends only the **changed** branches (a diff), so a typical save is a handful of fragments, not the whole config. The Config window footer shows a live **Mesh push** readout of how much of the 192‑fragment budget the next Save needs |
 | **Firmware update — OTA over WCB** | ✅ | 📡 **Update over WCB (OTA)** streams new firmware through the relay over ESP‑NOW; brick‑safe, SHA‑verified, keeps config — see below |
 | **Calibration** | ❌ | needs ~30 Hz sampling; even the 20 Hz relay is too slow — use direct USB |
 | **Firmware — full/bootloader flash & OTA‑over‑USB** | ❌ | esptool bootloader flashing and the ⚡ *Update over USB (OTA)* path both need a direct USB connection to the board |
