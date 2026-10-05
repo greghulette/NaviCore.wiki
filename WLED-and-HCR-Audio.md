@@ -71,10 +71,11 @@ At dispatch NaviCore looks the id up in `wledSlots` and routes it:
 
 Every HCR action shares one global destination, `hcrDest`, chosen in the **Audio** tab:
 
+- **Disabled** — HCR actions are skipped.
 - **Serial (local)** — pick `S3` / `S4` / `S5`. NaviCore formats the vocalizer's native bytes and writes them straight to that port.
 - **WCB (unicast)** — pick a WCB ID **1–20**. NaviCore sends a `;H,…` command over ETM; the receiving WCB drives its own locally wired vocalizer.
 
-The default is **Serial / S3**. HCR over WCB is **unicast only** — broadcast is unsupported, and the command rides **ETM** (retried until ACK'd) because HCR can't tolerate a dropped frame. On the WCB path the serial port is chosen **on the receiving WCB** via `?HCR,PORT`, not here; the legacy `wcbPort` field is **ignored** by current firmware.
+The default is **Disabled** — on a fresh board, and after Restore Defaults, the HCR, MP3 Trigger and DFPlayer destinations all start Disabled, so pick Serial or WCB before their actions do anything. HCR over WCB is **unicast only** — broadcast is unsupported, and the command rides **ETM** (retried until ACK'd) because HCR can't tolerate a dropped frame. On the WCB path the serial port is chosen **on the receiving WCB** via `?HCR,PORT`, not here; the legacy `wcbPort` field is **ignored** by current firmware.
 
 ### Function reference
 

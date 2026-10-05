@@ -152,7 +152,7 @@ You can run a DFPlayer and an MP3 Trigger at the same time, on different ports. 
 Write a raw command string to an aux serial port.
 
 - **Port:** **S3**, **S4**, or **S5** (set its baud in **Config → Aux Serial**).
-- **Command:** any string; the dispatcher appends a carriage return.
+- **Command:** any string; the dispatcher appends a carriage return. The line goes out a few bytes at a time between the board's other work, so a long command on a slow port doesn't hold up SBUS handling.
 
 > The stored value is always `S3`/`S4`/`S5`, but the board silkscreen differs: the NaviCore v2 PCB labels these **Serial 1/2/3**, while WCB 3.2 uses the **Serial 3/4/5** headers. On WCB 3.2, S5 rides the Serial 5 header (GPIO9/10). HCR, MP3, and WLED actions can target S5 as well.
 

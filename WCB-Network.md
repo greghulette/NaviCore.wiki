@@ -13,7 +13,7 @@ The WCB network values are stored in the config file (`/config.json` on LittleFS
 | **MAC octet 2** | 2nd octet of the shared WCB MAC scheme | query a WCB: `?WCBM` |
 | **MAC octet 3** | 3rd octet | `?WCBM` |
 | **Password** | ESP‑NOW network password (≤39 chars) | `?WCBP` |
-| **WiFi channel** | ESP‑NOW mesh channel (`1`–`13`); **must match every WCB** or the boards won't hear each other | `?WCBCH` |
+| **WiFi channel** | ESP‑NOW mesh channel (`1`–`11`); **must match every WCB** or the boards won't hear each other | `?WCBCH` |
 | **Quantity** | Pre‑registered floor of WCBs in the system — extra boards auto‑join over WDP without being counted here | `?WCBQ` |
 | **Device ID** | This controller's ID on the network | see below |
 

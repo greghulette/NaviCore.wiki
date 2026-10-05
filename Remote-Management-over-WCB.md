@@ -20,7 +20,7 @@ This page is the end‑to‑end walkthrough. For the credential details see [[WC
 
 ## One‑time setup
 
-1. **Put the controller on the WCB network.** In [[Config Tool Guide]] over **direct USB**, open **Config → WCB Network** and set the MAC octets, password, quantity, and **WiFi channel** (`1`-`13`) to match your system — every field must match every other WCB on the mesh. Read them off a known‑good WCB with `?WCBM` / `?WCBP` / `?WCBQ` / `?WCBCH`. Leave **Device ID = 20**. Save and **reboot** the controller (WCB credentials only take effect at boot).
+1. **Put the controller on the WCB network.** In [[Config Tool Guide]] over **direct USB**, open **Config → WCB Network** and set the MAC octets, password, quantity, and **WiFi channel** (`1`-`11`) to match your system — every field must match every other WCB on the mesh. Read them off a known‑good WCB with `?WCBM` / `?WCBP` / `?WCBQ` / `?WCBCH`. Leave **Device ID = 20**. Save and **reboot** the controller (WCB credentials only take effect at boot).
 2. **Confirm it's online.** From any WCB's USB serial, or the config tool's WCB Status panel, the controller should show up as board **20** online.
 
 ---
@@ -28,10 +28,10 @@ This page is the end‑to‑end walkthrough. For the credential details see [[WC
 ## Connecting Via WCB
 
 1. Plug the config tool into **any** WCB on the network over USB.
-2. Hit **Connect** and pick **Via WCB** in the connect method modal (the modal offers **USB**, **Via WCB**, and **Shared port**). Choosing *Via WCB* skips the direct probe and immediately wraps traffic for the relay. See [[Connecting]] for the full method picker.
+2. Hit **Connect** and pick **Via a WCB** in the connect method modal (the modal offers **Connect via USB** and **Via a WCB**), then choose the WCB's port — or cancel the picker if your WCB Wizard tab already shares it. Choosing *Via a WCB* skips the direct probe and immediately wraps traffic for the relay. See [[Connecting]] for the full method picker.
 3. The tool now relays to the controller at ID 20. You'll see the SBUS monitor, mode, and live channels populate from the controller's telemetry — the same UI as a direct connection.
 
-> 🚀 **Auto‑fallback.** If you pick plain **USB** but the port doesn't answer a direct `PING` (because it's a WCB, not a NaviCore), the tool automatically retries the same port **Via WCB** — so tethering to a WCB and hitting Connect usually just works. The **Via WCB** checkbox in the top bar is still there as a manual toggle if you want to force it on or off mid‑session.
+> 🚀 **Auto‑detect.** If you pick plain **USB** but the port is a WCB, not a NaviCore, the tool's first probe — a read‑only `?REC`, which a WCB answers differently — spots it, and the tool connects **Via WCB** without ever writing the WCB bare JSON (which it would broadcast onto the mesh). A port that answers neither way gets the direct `PING` probe, then a retry **Via WCB**. So tethering to a WCB and hitting Connect usually just works.
 
 The tool sends a quiet keep‑alive ping every ~10 s so the controller keeps streaming channel data while you're parked on the page.
 
@@ -56,9 +56,9 @@ The tool sends a quiet keep‑alive ping every ~10 s so the controller keeps str
 
 - Saves are **diff‑based**: the tool ships only the top‑level branches you changed since the last load, which keeps the payload small and reliable over the radio.
 - A save isn't considered done until the controller returns an `ACK`. If no ACK arrives within ~12 s, the tool warns you — click **Refresh** to see what actually persisted, then re‑save.
-- **Network‑identity fields are protected.** The controller refuses to change its own `wcbNetwork` **device ID, MAC octets, password, and quantity** from a Via‑WCB save — it strips those from any incoming `SET_CONFIG` that arrived over the bridge, otherwise a save could cut the very link it arrived on.
+- **Network‑identity fields are protected.** The controller refuses to change its own `wcbNetwork` **device ID, MAC octets, password, quantity, and WiFi channel** — or its WiFi settings — from a Via‑WCB save: it strips those from any incoming `SET_CONFIG` that arrived over the bridge, otherwise a save could cut the very link it arrived on or take the board off the mesh at its next boot.
 
-> ⚠️ **The WiFi channel is NOT auto‑protected.** Unlike the fields above, the firmware does *not* strip `wcbNetwork.channel` from a Via‑WCB save, so changing the channel over WCB **will** apply on the next boot and can silently take the controller off the mesh. Always change the channel (and the other network‑identity fields) over **direct USB**.
+> ⚠️ Change the channel and the other network‑identity fields over **direct USB**, then reboot — see [[WCB Network]].
 
 > If a save over WCB ever feels flaky (RF congestion, a busy network), just tether USB for that one save — it's always the most reliable path.
 

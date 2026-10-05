@@ -7,8 +7,8 @@ Common problems and how to isolate them. For live diagnostics use the [[CLI Comm
 ## The config tool won't connect
 
 - **Use Chrome or Edge** on desktop. Firefox and Safari don't support the Web Serial API.
-- **Connect** opens a method modal — pick **USB** for a direct tether, **Via WCB** to relay through a USB‑tethered WCB gateway, or **Shared port** to join a port another same‑origin browser tab already owns. See [[Connecting]].
-- Only one program can hold the raw serial port — but a second config‑tool (or WCB Wizard) tab on the **same origin** can *share* one port instead of conflicting, so you don't have to close it; use **Shared port** to join. A non‑sharing program (Arduino IDE Serial Monitor, another terminal) still blocks the port — close that.
+- **Connect** opens a method modal — pick **USB** for a direct tether, or **Via a WCB** to relay through a USB‑tethered WCB gateway (it also joins a WCB port another same‑origin browser tab already shares). See [[Connecting]].
+- Only one program can hold the raw serial port — but a second config‑tool (or WCB Wizard) tab on the **same origin** can *share* one port instead of conflicting, so you don't have to close it; use **Via a WCB** to join (in the WCB Wizard, connect with **Share port across tabs**). A non‑sharing program (Arduino IDE Serial Monitor, another terminal) still blocks the port — close that.
 - Re‑plug the USB cable and click **Connect** again, then pick the port. A **charge‑only cable** won't enumerate a data port — use a data cable.
 - After a manual reboot the native‑USB port re‑enumerates — just click **Connect** again. (After a *flash* the tool reconnects on its own; if that ever times out it tells you to click Connect.)
 
@@ -79,6 +79,7 @@ Most "one WCB acts different from the others" problems trace to **old WCB firmwa
 ## Record won't capture / clip won't replay
 
 - Recording buffers dispatched actions in **PSRAM**. If `?REC,START` answers **`busy / no buffer`**, either a record/replay is already running (`?REC,STOP` first) or the PSRAM buffer couldn't be allocated — confirm the board actually has PSRAM.
+- `?REC,PLAY,<name>` or `?REC,LOAD,<name>` answering **`busy (RECORDING)`** or **`busy (REPLAYING)`** means the recorder is in use — `?REC,STOP` first. A busy recorder is reported as busy, never as a missing clip.
 - Saved clips persist to a **separate LittleFS "clips" partition**, independent of `/config.json`. Run **`?REC,LS`** to list clips and see partition usage — a full clips partition can make `SAVE` fail. Remove old clips with `?REC,RM,<name>`.
 - See [[Record and Replay]].
 
@@ -98,8 +99,8 @@ Most "one WCB acts different from the others" problems trace to **old WCB firmwa
 
 ## Recover a bad config / start fresh
 
-- **Config → Restore Defaults**, or send `RESET_DEFAULTS` — this is what actually clears the saved config, which now lives in `/config.json` on the LittleFS partition.
-- For a deeper reset (stale OTA/NVS state or partition trouble), use the flasher's **⚠ Full Wipe & Flash**, which erases NVS + OTA data and rewrites the firmware. Note it does **not** erase the LittleFS config partition, so follow it with **Restore Defaults** if you also want to clear the saved config. See [[Flashing the Firmware]].
+- **Config → Restore Defaults** (direct USB), or send `RESET_DEFAULTS`, puts the config back to factory defaults — everything except the network identity (WCB Network settings and profiles, board type, WiFi settings), so the droid stays on its mesh. It changes the live config only: **Save** afterwards to write it to `/config.json` on the LittleFS partition.
+- For a deeper reset (stale OTA/NVS state or partition trouble), use the flasher's **⚠ Full Wipe & Flash**, which erases NVS (learned mesh peers) + OTA data and rewrites the firmware. Note it does **not** erase the LittleFS config partition, the command library or recorded clips, so follow it with **Restore Defaults** and a **Save** if you also want to reset the saved config. See [[Flashing the Firmware]].
 
 ---
 

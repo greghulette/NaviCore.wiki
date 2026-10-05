@@ -5,7 +5,7 @@ Besides the [[Serial JSON Protocol]], the firmware accepts plain-text commands o
 - **`#Lxx` diagnostics** — quick read-outs for SBUS and WCB health without the config tool.
 - **`?`-prefixed commands** — record & replay control, direct Maestro drive and 2-way queries, forgetting learned WCB peers, and firmware OTA.
 
-Both families run through the same command handler, so the exact same lines also work from the config tool's remote terminal over the [[WCB Network]] — see [[Remote Management over WCB]]. The `#Lxx` table below is not the whole CLI surface; the `?` commands are documented further down.
+Both families run through the same command handler, so the exact same lines also work from the config tool's remote terminal over the [[WCB Network]] — see [[Remote Management over WCB]]. A relayed line longer than 199 characters is dropped (the board logs it on its USB console), never run cut short. The `#Lxx` table below is not the whole CLI surface; the `?` commands are documented further down.
 
 ---
 
@@ -52,16 +52,16 @@ Bench control for the Record & Replay engine — the same clips the config tool'
 |---------|------|
 | `?REC,START` | Start recording a take (in the current function‑switch mode). |
 | `?REC,STOP` | Stop recording, or abort an in‑progress replay. |
-| `?REC,PLAY[,<name>]` | Replay the in‑RAM take, or load and replay a saved clip. |
+| `?REC,PLAY[,<name>]` | Replay the in‑RAM take, or load and replay a saved clip. While the recorder is recording, replaying or mid‑upload, a named PLAY answers `busy` rather than "not found". |
 | `?REC,SAVE[,<name>]` | Save the current take. No name → auto‑named `rec_N`. |
-| `?REC,LOAD,<name>` | Load a saved clip into the buffer. |
+| `?REC,LOAD,<name>` | Load a saved clip into the buffer (answers `busy` while the recorder is in use). |
 | `?REC,LS` | List saved clips (and the clips‑partition free/used space). |
 | `?REC,RM,<name>` | Delete a saved clip. |
 | `?REC,RENAME,<from>,<to>` | Rename a saved clip. |
-| `?REC,CLEAR` | Clear the in‑RAM buffer. |
+| `?REC,CLEAR` | Clear the in‑RAM buffer — only while the recorder is idle; otherwise it answers `busy` and clears nothing. |
 | `?REC` or `?REC,INFO` | Print recorder status. |
 
-> The config tool's timeline editor also drives a set of machine‑facing `?REC,EDIT…` transport commands (`EDITLOAD` / `EDITBEGIN` / `EDITEV` / `EDITEND` / `EDITCANCEL`). You don't type these by hand — the editor uses them to stream a clip out for editing and upload the result back.
+> The config tool's timeline editor also drives a set of machine‑facing `?REC,EDIT…` transport commands (`EDITLOAD` / `EDITBEGIN` / `EDITEV` / `EDITEND` / `EDITCANCEL`). You don't type these by hand — the editor uses them to stream a clip out for editing and upload the result back. `EDITBEGIN` carries the clip's recording mode, so an uploaded clip keeps its own, and `EDITCANCEL` discards a half‑finished upload, leaving the buffer empty.
 
 ### `?MAE` — direct Maestro control & queries
 

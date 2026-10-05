@@ -1,22 +1,21 @@
 # Connecting
 
-How the config tool reaches a NaviCore controller and keeps that link healthy. The **Connect** button opens a modal with three methods — a direct USB cable, a relay through a tethered WCB, or a port shared across browser tabs — and this page covers all three plus the watchdogs and auto‑reconnect that keep the UI honest.
+How the config tool reaches a NaviCore controller and keeps that link healthy. The **Connect** button opens a modal with two methods — a direct USB cable, or a relay through a tethered WCB whose port can be shared across browser tabs — and this page covers both, plus the watchdogs and auto‑reconnect that keep the UI honest.
 
 This is the connection reference. For the full remote‑management walkthrough see [[Remote Management over WCB]]; for the credential fields see [[WCB Network]]; for the tool tour see [[Config Tool Guide]].
 
 ---
 
-## Overview — the three connect methods
+## Overview — the two connect methods
 
-Click **Connect** in the top bar. If you're already connected the same button reads **Disconnect** and clicking it tears the session down instead. Otherwise it opens the **Connect** modal, which offers exactly three methods:
+Click **Connect** in the top bar. If you're already connected the same button reads **Disconnect** and clicking it tears the session down instead. Otherwise it opens the **Connect** modal, which offers exactly two methods:
 
 | Method | Button | When to use it |
 |--------|--------|----------------|
 | **Direct USB** | 🔌 Connect via USB | A USB cable runs straight into the NaviCore's OTG port. |
-| **Via a WCB** | 📡 Via a WCB | You're plugged into any USB‑tethered WCB on the mesh; it relays over ESP‑NOW to the controller. |
-| **Shared port** | 🔗 Shared port (across tabs) | Another same‑origin tab (e.g. the WCB Wizard) already owns the WCB port — reuse it with no second cable. |
+| **Via a WCB** | 📡 Via a WCB | You're plugged into any USB‑tethered WCB on the mesh; it relays over ESP‑NOW to the controller. Another same‑origin tab (e.g. the WCB Wizard) can share the same port — no second cable. |
 
-All three open the serial port at **115200 baud** and end with the same handshake, so the live UI — SBUS monitor, channel grid, mode indicator — looks identical no matter which transport carried the data.
+Both open the serial port at **115200 baud** and end with the same handshake, so the live UI — SBUS monitor, channel grid, mode indicator — looks identical no matter which transport carried the data.
 
 ---
 
@@ -26,11 +25,12 @@ Pick **🔌 Connect via USB** and choose the controller's serial port in the bro
 
 1. **Open** the port at `115200` baud and start reading.
 2. **Settle** — wait ~4 s for the board to finish booting (`settleMs` = `4000`).
-3. **Probe direct** — send `{"type":"PING"}` up to **6 times**, 500 ms apart, watching for a `PONG`.
-4. **Auto‑fallback** — if no direct `PONG` arrives, the tool assumes the port is actually a tethered WCB, flips into **Via WCB** mode, and re‑pings the bridge. If *neither* transport answers it reverts to Direct so no stale Via‑WCB flag lingers.
-5. **Load + monitor** — send `GET_CONFIG`, then `START_MONITOR`, then push the current debug‑flag state to the board.
+3. **Identify** — before any JSON, send `?REC` up to **3 times**, ~500 ms apart. It is read‑only on both boards: a NaviCore answers with its recorder status, a WCB with its unknown‑command reply. A WCB switches the session to **Via WCB** at once, so no bare JSON is ever written to it (a WCB would broadcast that out of its serial ports and onto the mesh). Silence — older firmware, or a board still booting — leaves the decision to the `PING` probe.
+4. **Probe direct** — send `{"type":"PING"}` up to **6 times**, 500 ms apart, watching for a `PONG`. A `PONG` relayed through a WCB means the port is a WCB: the tool switches to **Via WCB** and says so.
+5. **Auto‑fallback** — if no `PONG` arrives and the port didn't identify as a NaviCore, the tool flips into **Via WCB** mode and re‑pings the bridge. A direct `PONG` that turns up late keeps Direct USB; if *neither* transport answers it reverts to Direct so no stale Via‑WCB flag lingers.
+6. **Load + monitor** — send `GET_CONFIG`, then `START_MONITOR`, then push the current debug‑flag state to the board.
 
-> 🚀 **Tethering to a WCB "just works."** Because Direct probes first and silently falls back to Via WCB, you can pick plain **USB** even when you're plugged into a WCB — the tool detects it and bridges automatically. The **Via WCB** checkbox in the top bar reflects whichever transport ended up live.
+> 🚀 **Tethering to a WCB "just works."** Because the tool identifies the device before it sends any JSON, you can pick plain **USB** even when you're plugged into a WCB — it detects the WCB, bridges automatically, and notes the switch in the terminal.
 
 Every fresh connect starts in **Direct‑USB** mode: the Via‑WCB flag is forced `false` at the top of the handshake and is deliberately **not** restored from `localStorage` on page load (a stale `true` would silently strip WCB‑Network edits out of a Save).
 
@@ -38,11 +38,11 @@ Every fresh connect starts in **Direct‑USB** mode: the Via‑WCB flag is force
 
 ## Via a WCB
 
-Pick **📡 Via a WCB** and choose the *WCB's* serial port. This path **skips the direct probe** and starts bridging immediately: outbound JSON is wrapped `;w20,<json>` and the tethered WCB relays it over ESP‑NOW to the controller, which always lives at the fixed **special‑peer slot 20** (`RC_WCB_DEVICE_ID = 20`). All inbound `rc_*` telemetry is filtered by `id === 20`.
+Pick **📡 Via a WCB** and choose the *WCB's* serial port — or cancel the picker to follow a tab that already shares it (see **Sharing the WCB port across tabs** below). This path **skips the direct probe** and starts bridging immediately: outbound JSON is wrapped `;w20,<json>` and the tethered WCB relays it over ESP‑NOW to the controller, which always lives at the fixed **special‑peer slot 20** (`RC_WCB_DEVICE_ID = 20`). All inbound `rc_*` telemetry is filtered by `id === 20`.
 
 A few things worth knowing about this mode:
 
-- **The top‑bar "Via WCB" checkbox** reflects and can toggle the transport mid‑session, but it is **per‑session** — reset to Direct on every connect *and* disconnect, and never persisted.
+- **The status text** reads *Connected via WCB → RC #20* while the bridge is live (*Connected ✓* on Direct USB). The transport is **per‑session** — reset to Direct on every connect *and* disconnect, and never persisted.
 - **The subscription gate.** The controller only streams high‑rate channel data (`rc_ch`) while it has seen inbound JSON within the last **15 s** (`WCB_SUBSCRIPTION_MS = 15000`). To keep the live channel grid flowing during passive monitoring, the tool fires a silent `PING` **every 10 s** while Via WCB is active (this also fires in shared mode, where there is no local port).
 - **Config still works.** `GET_CONFIG` / `SET_CONFIG` are fragmented into ESP‑NOW‑sized packets and reassembled on the controller — see the [Reference](#reference--key-constants) table and [[Remote Management over WCB]].
 
@@ -50,9 +50,9 @@ For the one‑time network setup and what does / doesn't work over the bridge, s
 
 ---
 
-## Shared port (across tabs)
+## Sharing the WCB port across tabs
 
-A WebSerial port can be open in exactly **one** browsing context at a time — so the WCB Wizard and this config tool can't each hold their own cable to the *same* tethered WCB. **Shared port** solves that: one tab owns the physical port and mirrors its traffic to every other tab, so both tools talk to one board over one cable.
+A WebSerial port can be open in exactly **one** browsing context at a time — so the WCB Wizard and this config tool can't each hold their own cable to the *same* tethered WCB. **📡 Via a WCB** solves that by always connecting through a shared port: one tab owns the physical port and mirrors its traffic to every other tab, so both tools talk to one board over one cable.
 
 Requirements:
 
@@ -61,9 +61,9 @@ Requirements:
 
 To join:
 
-1. Pick **🔗 Shared port (across tabs)**.
-2. If this is the **first** tab to share, choose the WCB port in the picker — this tab becomes the owner. If another tab already owns it, just **cancel** the picker — this tab joins as a follower and mirrors the owner's data.
-3. The tool waits up to ~4 s for the shared port to come up. Once it's open the tool enters **Via WCB** mode automatically (the shared port is a WCB gateway → relay `;w20`), then runs the same `PING` → `GET_CONFIG` → `START_MONITOR` handshake. If no tab has opened the port yet it parks on *"waiting for a tab to open the port."*
+1. Pick **📡 Via a WCB**.
+2. If no other tab has the port, choose the tethered WCB in the picker — this tab becomes the owner; the WCB Wizard doesn't need to be open. If another tab already shares it (the Wizard's **Share port across tabs**, or another config‑tool tab), just **cancel** the picker — this tab joins as a follower and mirrors the owner's data.
+3. The tool waits up to ~4 s for the shared port to come up. Once it's open the tool is in **Via WCB** mode (the shared port is a WCB gateway → relay `;w20`) and runs the same `PING` → `GET_CONFIG` → `START_MONITOR` handshake. If the port never opens, the tool leaves the session and says why — usually another program holding the port (the Arduino IDE serial monitor, esptool, or another tab), or no tab sharing one.
 
 ---
 
@@ -128,9 +128,9 @@ A link that dies on its own — host sleep/hibernate, an unplugged cable, a boar
 
 ## Calibration caveat
 
-Channel calibration is **Direct‑USB only**. If Via WCB (or shared port, which forces Via WCB) is active, the **Calibrate** button alerts and refuses — you must Disconnect, uncheck **Via WCB**, plug USB into the RC's OTG port, Connect, then Calibrate. This is enforced both by an explicit block and by wiring: only the Direct‑USB `PWM_UPDATE` handler feeds the live calibration display; the `rc_ch` handler never does.
+Channel calibration is **Direct‑USB only**. If Via WCB is active, the **Calibrate** button alerts and refuses — Disconnect, plug USB into the RC's OTG port, **🔌 Connect via USB**, then Calibrate. This is enforced both by an explicit block and by wiring: only the Direct‑USB `PWM_UPDATE` handler feeds the live calibration display; the `rc_ch` handler never does.
 
-> Calibration needs a direct USB connection — it's blocked over Via WCB and shared-port. Connect the RC over USB to calibrate.
+> Calibration needs a direct USB connection — it's blocked over Via WCB. Connect the RC over USB to calibrate.
 
 ---
 
@@ -139,7 +139,7 @@ Channel calibration is **Direct‑USB only**. If Via WCB (or shared port, which 
 | Constant | Value | Where | Meaning |
 |----------|-------|-------|---------|
 | `RC_WCB_DEVICE_ID` | `20` | `index.html` | Fixed special‑peer slot the bridge targets; inbound telemetry filtered by `id === 20`. |
-| baud rate | `115200` | `index.html`, `serial-hub.js` | Serial speed for all three transports. |
+| baud rate | `115200` | `index.html`, `serial-hub.js` | Serial speed for both transports. |
 | `CH_INTERVAL_MS` | `50` (20 Hz) | `rc_telemetry.h` | `rc_ch` channel‑stream cadence. |
 | `HB_INTERVAL_MS` | `2000` (0.5 Hz) | `rc_telemetry.h` | `rc_hb` heartbeat cadence (always on). |
 | `WS_MONITOR_INTERVAL_MS` | `50` (20 Hz) | `NaviCore.ino` | Direct‑USB `PWM_UPDATE` cadence. |

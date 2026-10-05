@@ -13,9 +13,9 @@ This is the full structure of NaviCore's configuration object — the `data` pay
   "txModel": 0,                 // 0 = Tandem X18, 1 = Twin X-Lite, 2 = Twin X20
   "threeAxisGimbals": false,    // X20 only: enables J5/J6 twist + stick-click slots 19/20
   "sbusOutEnabled": false,      // re-emit SBUS frames on the SBUS-OUT pin (off saves the passthrough tee)
-  "boardType": 0,               // hardware pin profile: 0 = NaviCore v2 PCB, 1 = WCB HW 3.2
+  "boardType": 0,               // hardware pin profile: 0 = NaviCore v2 PCB, 1 = WCB HW 3.2; any other value is ignored
   "maeGateMs": 250,             // remote skip-if-running "busy" reply validity / fail-open window (ms)
-  "tapWindowMs": 500,           // multi-tap detection window (ms); values < 100 are clamped up to the 500 ms default
+  "tapWindowMs": 500,           // multi-tap detection window (ms); values < 100 are clamped up to the 500 ms default, values > 4900 capped at 4900 so holdMs (max 5000) always clears it
   "holdMs": 750,                // long-press (t4) threshold (ms); must exceed tapWindowMs — a lower value is raised to tapWindowMs + 250, ceiling 5000
   "matrixChannel": 7,           // SBUS channel carrying the button matrix
   "matrixDebounceFrames": 1,    // 1-4; raise on a noisy analog matrix
@@ -37,6 +37,8 @@ This is the full structure of NaviCore's configuration object — the `data` pay
 ```
 
 Any top-level key you **omit** in a `SET_CONFIG` is left unchanged on the board — so you can save just the branch you edited. (The config tool does exactly this: it diffs against the last load and ships only what changed.)
+
+String fields have fixed sizes on the board, counted in bytes — a `note` holds 19, a `cmd` 95. A longer value is cut back to the last whole UTF-8 character that fits, so an accented letter or emoji at the cut is dropped, never split.
 
 ---
 
@@ -192,7 +194,7 @@ Used inside `mappings` tiers (`t1/t2/t3`) and switch positions (`p0/p1/p2`). Eve
   "password": "yourpw",
   "quantity": 4,
   "deviceId": 20,               // RC special-peer slot; leave at 20
-  "channel": 1                  // ESP-NOW mesh WiFi channel 1-13 (must match every WCB); reboot to apply
+  "channel": 1                  // ESP-NOW mesh WiFi channel 1-11 (must match every WCB; out of range reads as 1); reboot to apply
 },
 
 "wcbProfiles": [                // ≤6 saved mesh identities the tool switches between (Dev/In-droid/…)
@@ -201,7 +203,9 @@ Used inside `mappings` tiers (`t1/t2/t3`) and switch positions (`p0/p1/p2`). Eve
 ]                               // inert storage; loading one just fills wcbNetwork. See [[WCB Network]]
 ```
 
-> ⚠️ Over the **Via WCB** bridge the firmware ignores incoming `wcbNetwork.deviceId` / `macOct2` / `macOct3` / `password` / `quantity` — changing the transport you're riding on would cut you off. Edit those over **direct USB**. See [[WCB Network]].
+Each audio destination can also be `{ "transport": "off" }` — disabled, so its actions are skipped. A destination sent as `null` or `{}` reads as off too.
+
+> ⚠️ Over the **Via WCB** bridge the firmware ignores incoming `wcbNetwork.deviceId` / `macOct2` / `macOct3` / `password` / `quantity` / `channel`, and the WiFi fields `wifiEnabled` / `wifiSsid` / `wifiPassword` — changing the transport you're riding on would cut you off. Edit those over **direct USB**. See [[WCB Network]].
 
 ---
 

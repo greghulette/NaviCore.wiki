@@ -251,7 +251,7 @@ See [[WCB Network]] for the mesh model behind these.
 - **Delays run in parallel, not cumulative.** Every action in a tier fires the moment the trigger fires; each Delay(ms) schedules that action for `trigger_time + delay`. Two actions both set to `3000` both fire 3 s after the press — a common sequencing footgun.
 - **HCR/MP3 fn/chan/track editors** appear only for actions saved in that direct form. Author new HCR/MP3 actions from the library; their destination auto-fills from the HCR/MP3 tabs.
 - **The skip-if-running gate is hidden.** For `;M` Maestro verbs the firmware can still skip an already-running move, but the UI checkbox is hidden (the controller can't reliably tell whether a Maestro *script* is running). A saved value round-trips, and the fail-open window is `rcConfig.maeGateMs` (default **250 ms**).
-- **Save** from the top-bar Save (or the mapping Apply) to write the config to the board. The on-disk action shape is in [[Configuration Schema]]; the wire protocol is in [[Serial JSON Protocol]].
+- **Save** from the Config window's Save button (or the mapping Apply) to write the config to the board. The on-disk action shape is in [[Configuration Schema]]; the wire protocol is in [[Serial JSON Protocol]].
 
 ---
 

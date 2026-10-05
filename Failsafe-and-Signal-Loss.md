@@ -29,7 +29,7 @@ You can watch both live in the config tool monitor and via `#L09` (see [[CLI Com
 | **`lostFrame` set** (a blip) | Telemetry notes it, but dispatch continues — gating on a single lost frame would make control feel laggy. |
 | **`failsafe` set** (link gone) | **Dispatch is skipped entirely.** Mode decode, the button matrix, switches, and knobs are all bypassed. Telemetry keeps updating (so the tool shows the failsafe state), but **no actions fire and no servo targets change** — every output holds its last value. |
 
-When `failsafe` clears (link restored), the matrix is re‑armed from a clean state: it requires a confirmed neutral and then a fresh press before it will fire again. So if you were holding a button when the transmitter died, NaviCore won't replay that press on recovery.
+When `failsafe` clears (link restored), the matrix is re‑armed from a clean state: it requires a confirmed neutral and then a fresh press before it will fire again. A failsafe frame also cancels any button gesture still in progress — a tap waiting out the tap window as well as a hold — and so does **500 ms with no SBUS frames at all** (a receiver that goes silent rather than sending failsafe frames). So if you were holding a button when the transmitter died, NaviCore won't replay that press on recovery.
 
 > Why hold instead of go‑to‑failsafe‑pose? Because the receiver's failsafe channel values would otherwise be decoded as real input — driving servos to the failsafe pose and tripping whatever switch/knob thresholds those parked values happen to cross. Freezing is the safe choice for a prop.
 

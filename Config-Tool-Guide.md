@@ -8,17 +8,16 @@ Everything is configured from the browser — no IDE, no app, no server. The con
 
 ## Connecting
 
-Open `config_tool/index.html` (locally, or the hosted GitHub Pages link), then click **Connect**. A modal offers three transports:
+Open `config_tool/index.html` (locally, or the hosted GitHub Pages link), then click **Connect**. A modal offers two transports:
 
 - **🔌 Connect via USB** — plug straight into a NaviCore over USB and pick its serial port. The normal path.
-- **📡 Via a WCB** — plug into a USB‑tethered WCB; commands relay over ESP‑NOW to the NaviCore, which always claims WCB device ID **20**. Use this when you can't tether the controller directly.
-- **🔗 Shared port (across tabs)** — reuse a WCB port already open in another same‑origin browser tab (e.g. your WCB Wizard) — no second cable. The tabs share the port through `serial-hub.js`, relayed via that WCB.
+- **📡 Via a WCB** — plug into a USB‑tethered WCB; commands relay over ESP‑NOW to the NaviCore, which always claims WCB device ID **20**. Use this when you can't tether the controller directly. It shares that WCB's port with another same‑origin browser tab (e.g. your WCB Wizard) through `serial-hub.js` — no second cable.
 
 On connect, the tool pings the board (reads its firmware version), pulls the current config (`GET_CONFIG`), and starts the live monitor. The board's version shows in the footer.
 
 ### Working over a WCB bridge
 
-Both **Via a WCB** and **Shared port** relay through a USB‑connected WCB over ESP‑NOW:
+**Via a WCB** relays through a USB‑connected WCB over ESP‑NOW:
 
 - Large `SET_CONFIG`/`GET_CONFIG` payloads are automatically fragmented to fit ESP‑NOW's ~250‑byte packets, so saving over the bridge is slower than USB but works.
 - A Save over the bridge is capped at **192 fragments**, and the Config window footer shows a live **Mesh push** readout of how much of that budget your next Save needs. It stays low in normal use because only changed branches are sent — it pegs mainly if you Save *without loading from the board first* (no baseline to diff against, so the whole config ships). If it goes red, save over **Direct USB**, which has no fragment cap.
@@ -109,10 +108,10 @@ While the wizard is open, **all action dispatch is muted** (so nothing fires whi
 
 ## Saving & loading
 
-- **Refresh** re‑reads the config from the board (`GET_CONFIG`).
+- **Refresh** re‑reads the config from the board (`GET_CONFIG`). With unsaved edits it asks first, because the board's copy replaces them.
 - **Save to Board** writes it (`SET_CONFIG`) and persists it as `/config.json` on the board's LittleFS partition. The board replies with an ACK; the tool waits for it and warns if no ACK arrives (see [[Troubleshooting]]).
 - Baud changes apply **live** on save — no reboot. **WCB Network** changes need a **reboot** to take effect, and can only be written over a **direct USB** connection — over Via WCB the tool strips those transport fields from the save and shows a terminal warning (changing them would break the very bridge you're on).
-- **Restore Defaults** reloads factory defaults on the board.
+- **Restore Defaults** (direct USB only) puts the board's live config back to factory defaults — except its network identity: the WCB Network settings and saved profiles, the board type, and the WiFi settings are kept, so the droid stays on its mesh. The defaults take effect at once (baud rates, SBUS‑OUT, easing) but only in RAM: **Save** to store them in `/config.json` — until then a reboot brings back the saved config.
 - Config is also import/exportable for backup and sharing.
 
 ---

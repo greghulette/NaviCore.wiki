@@ -15,7 +15,7 @@ The config tool can flash a connected board directly over USB, pulling the lates
 
 **esptool flash** — writes over Web Serial; you'll be prompted to enter bootloader mode (hold **BOOT**, tap **RST**, release **BOOT**):
    - **⬆ Update Firmware** — routine update. Writes the bootloader, partition table, and app, and resets the OTA boot selector (`otadata`) to `ota_0`, but **never touches NVS** or the LittleFS `/config.json` store, so your saved configuration is preserved.
-   - **⚠ Full Wipe & Flash** — initial programming or recovery. Writes the same image **and additionally erases NVS** (`0x9000`, the legacy/migration store). It does **not** erase the LittleFS config partition, so the current `/config.json` survives — to clear a bad config use **Restore Defaults** (`RESET_DEFAULTS`) instead. Use Full Wipe the first time you program a new board, or to recover from a bricked/corrupt board.
+   - **⚠ Full Wipe & Flash** — initial programming or recovery. Writes the same image **and additionally erases NVS** (`0x9000`: learned mesh peers and the legacy/migration store). It does **not** erase the LittleFS config partition, so the current `/config.json` survives, as do the command library and recorded clips — to reset a bad config use **Restore Defaults** (`RESET_DEFAULTS`) and **Save** instead. Use Full Wipe the first time you program a new board, or to recover from a bricked/corrupt board.
 
 **Over‑the‑air (OTA)** — no BOOT/RST; streams the app into the board's inactive OTA slot live, then reboots into it (see [Over-the-air updates](#over-the-air-updates) below):
    - **⚡ Update over USB (OTA)** — updates the board you're directly connected to over the live serial session (`?OTALOCAL`). Direct‑USB only.
@@ -92,7 +92,7 @@ CI commits three per‑build files each release, matched by **suffix** (the vers
 
 > ⚠️ At `0x0` the flasher writes the fixed‑name `WCB_S3_custom_bootloader_16MB_wdt3s.bin`, **not** the per‑build `…_ESP32S3_boot.bin`. That tagged boot bin is the *stock* ESP32‑S3 bootloader and is deliberately ignored — flashing it at `0x0` by hand installs the wrong bootloader. The custom one has a short watchdog timeout (cold‑boot auto‑retry) matched to the firmware's in‑app boot guard, the same bootloader Option 2's **Restore Bootloader** reinstalls.
 
-NVS lives at `0x9000`; OTA data at `0xE000`; the saved config now lives in the LittleFS data (spiffs) partition. *Update Firmware* leaves all of them alone; *Full Wipe & Flash* erases NVS and OTA data only — the LittleFS config partition is untouched by either mode.
+NVS lives at `0x9000`; OTA data at `0xE000`; the saved config now lives in the LittleFS data (spiffs) partition. *Update Firmware* resets only the OTA data; *Full Wipe & Flash* erases NVS and OTA data only — the LittleFS config partition is untouched by either mode.
 
 ---
 

@@ -15,7 +15,7 @@
 1. **Flash the firmware** to a WCB v3.2 board → [[Flashing the Firmware]]
 2. **Wire it up** — receiver SBUS in, Maestro / aux serial / SBUS passthrough out → [[Hardware and Wiring]]
 3. **Load the transmitter model** onto your FrSky radio → [[Transmitter Setup]]
-4. **Open the config tool**, connect (USB, via a WCB, or a shared cross-tab port), and map your controls → [[Connecting]] · [[Config Tool Guide]]
+4. **Open the config tool**, connect (USB, or via a WCB, whose port can be shared across tabs), and map your controls → [[Connecting]] · [[Config Tool Guide]]
 
 ---
 
@@ -28,7 +28,7 @@
 | [[Hardware and Wiring]] | Board, pin map, receiver/SBUS, Maestro bus, aux serial, power |
 | [[Flashing the Firmware]] | In‑browser flasher, ESP Flasher Companion, Arduino IDE, CI builds, versioning |
 | [[Transmitter Setup]] | X18 / X20 / Twin X‑Lite, channel map, loading the model file |
-| [[Connecting]] | Connect the config tool — USB, via a WCB, or a shared cross-tab port |
+| [[Connecting]] | Connect the config tool — USB, or via a WCB (port shared across tabs) |
 | [[Config Tool Guide]] | The live monitor, buttons/switches/knobs, modes, multi‑tap, calibration, save/load |
 | [[Action Editor and Command Library]] | The command-first action editor and the command library |
 | [[Maestro Setup]] | Pololu Control Center, device numbers, local vs remote, wiring |

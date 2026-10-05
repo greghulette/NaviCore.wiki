@@ -16,8 +16,8 @@ NaviCore exposes a newline‑delimited **JSON protocol** over its USB serial por
 | `{"type":"START_MONITOR"}` | `ACK`, then streams `PWM_UPDATE` | Begin live telemetry (~every 50 ms). |
 | `{"type":"STOP_MONITOR"}` | `{"type":"ACK","ok":true}` | Stop telemetry (also clears calibration mute). |
 | `{"type":"CALIB","on":true\|false}` | `{"type":"ACK","ok":true}` | Mute/unmute all action dispatch during calibration. |
-| `{"type":"RESET_DEFAULTS"}` | `{"type":"ACK","ok":true}` | Reload factory defaults. |
-| `{"type":"REBOOT"}` | `{"type":"ACK","ok":true,"msg":"rebooting"}` | ACKs, then restarts after 250 ms. |
+| `{"type":"RESET_DEFAULTS"}` | `{"type":"ACK","ok":true}` | Reset the live config to factory defaults, keeping the network identity (`wcbNetwork`, `wcbProfiles`, `boardType`, the `wifi*` fields). Bauds, SBUS‑OUT and easing re‑apply at once; RAM only until a `SET_CONFIG` saves the config. |
+| `{"type":"REBOOT"}` | `{"type":"ACK","ok":true,"msg":"rebooting"}` | ACKs, then restarts after 250 ms. Over the Via WCB bridge the ACK is `{"sys":1,"type":"ACK","of":"REBOOT","ok":true}` and the restart waits until the board has had 500 ms with no mesh traffic and nothing queued (5 s at most), so commands queued behind it still run. |
 | `{"type":"TRIGGER","mode":1,"btn":3,"tap":1}` | `{"type":"ACK","ok":true}` | Fire a virtual button press. `tap` 1–4 (4 = long press). |
 | `{"type":"WCB_SEND","target":2,"cmd":":PP100"}` | `{"type":"ACK","ok":true}` | Send a WCB command (`target:0` = broadcast, `1`–`WCB_MAX_BOARDS` = unicast). |
 | `{"type":"FORGET_PEER","id":3}` (or `"all":true`) | `{"type":"ACK","of":"FORGET_PEER","ok":true,…}` | Drop a learned / auto‑joined ESP‑NOW peer from the peer table + NVS (one board, or all). |
@@ -46,7 +46,7 @@ Failure ACKs carry a `msg`:
 | `false` · `"config apply failed"` | `data` was rejected while loading into RAM. |
 | `false` · `"applied to RAM but could not be saved to flash (LittleFS write error)"` | Config is live now but won't survive a reboot. |
 
-Most changes apply live — baud rates, the SBUS‑OUT toggle, and Maestro easing all re‑apply immediately, no reboot needed. The one exception is `boardType`: the pin profile is assigned only at boot, so changing the board also emits an extra line and needs a restart to take effect:
+Most changes apply live — baud rates, the SBUS‑OUT toggle, and Maestro easing all re‑apply immediately, no reboot needed. The one exception is `boardType` (`0` or `1` — any other value is ignored): the pin profile is assigned only at boot, so changing the board also emits an extra line and needs a restart to take effect:
 
 ```json
 {"type":"INFO","msg":"boardType changed — reboot to apply the new pin profile"}
@@ -123,8 +123,9 @@ A bitmask enabling per‑category `[DISPATCH]` log lines on the USB console (def
 | `1<<3` | HCR |
 | `1<<4` | MP3 |
 | `1<<5` | Serial |
+| `1<<6` | DFPlayer (`;D` dispatch — local frames + remote forwards) |
 
-So `{"flags":7}` (`1<<0 | 1<<1 | 1<<2`) traces Maestro, WCB, and WLED dispatch.
+So `{"flags":7}` (`1<<0 | 1<<1 | 1<<2`) traces Maestro, WCB, and WLED dispatch. An action the board skips prints a line saying why, not a send line — e.g. with the Serial bit set, a Serial action to a port other than S3–S5 prints `[DISPATCH] Serial port 'S9' is not S3/S4/S5 — skipped`.
 
 ## GET_WCB_STATUS
 

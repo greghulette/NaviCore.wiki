@@ -75,13 +75,12 @@ Everything is configured from the browser — no IDE, no app. Full tool referenc
 
 1. Open `config_tool/index.html` (locally or the hosted page) in **Chrome/Edge**.
 2. Plug the board in over USB.
-3. Click **Connect** — a small modal offers three ways in:
+3. Click **Connect** — a small modal offers two ways in:
 
 | Option | What it does |
 |---|---|
 | 🔌 **Connect via USB** | Plug straight into a NaviCore over USB and pick its port. The normal path. |
-| 📡 **Via a WCB** | Plug into a USB‑tethered *WCB* instead; commands relay over ESP‑NOW to the NaviCore at special‑peer slot **20**. Slower, and **can't flash firmware or calibrate** — fine for editing. |
-| 🔗 **Shared port (across tabs)** | Reuse the WCB port already open in your **WCB Wizard** tab — no second cable. Same‑origin tabs only; it relays through that WCB. |
+| 📡 **Via a WCB** | Plug into a USB‑tethered *WCB* instead; commands relay over ESP‑NOW to the NaviCore at special‑peer slot **20**. Slower, and **can't flash firmware or calibrate** — fine for editing. It shares the WCB's port with your **WCB Wizard** tab (same origin) — no second cable. |
 
 For USB, pick the board's port in Chrome's Web Serial dialog.
 
@@ -89,7 +88,7 @@ For USB, pick the board's port in Chrome's Web Serial dialog.
 
 On connect the tool reads the firmware version, pulls the current config, and starts the **live monitor** — every SBUS channel value, SBUS health (frames/sec, lost‑frame/failsafe flags, 16‑ vs 24‑channel), and the active control highlighted on the graphic.
 
-> **Can't tether the controller?** The **Via a WCB** and **Shared port** options both bridge over ESP‑NOW instead of a direct cable — handy for editing a board you can't reach. Neither can flash firmware or calibrate. See [[Connecting]] and [[Remote Management over WCB]].
+> **Can't tether the controller?** **Via a WCB** bridges over ESP‑NOW instead of a direct cable — handy for editing a board you can't reach. It can't flash firmware or calibrate. See [[Connecting]] and [[Remote Management over WCB]].
 
 ![Main screen, connected — the transmitter graphic with the live monitor showing SBUS channel values and health](images/connected.png)
 
@@ -124,7 +123,7 @@ A **mode switch** (1/2/3) lets the *same* control do different things in each mo
 - **Click a button** on the graphic to open its editor.
 - Four **tiers** — single, double, triple tap, and **long press** — each with up to **5 actions** ([[Actions Reference]]).
 - **Exclusive** (only the matched tier fires) vs **Cumulative** (single → then double → then triple). **Long press always fires alone**, either way.
-- The **tap window** (how long the board waits for more taps) defaults to **500 ms**. A value below **100 ms** would silently disable multi‑tap, so the firmware rejects it and resets the field to the 500 ms default.
+- The **tap window** (how long the board waits for more taps) defaults to **500 ms**. A value below **100 ms** would silently disable multi‑tap, so the firmware rejects it and resets the field to the 500 ms default. A value above **4900 ms** is capped at 4900, so the Long Press threshold (at most 5000 ms) always stays above it.
 - The **Long Press** threshold (Config → General) defaults to **750 ms** and must sit at least 100 ms above the tap window — the board dispatches the tap tier once the tap window closes, so a lower threshold could never be reached. A too‑low value is raised to *tap window + 250 ms*, and the tool warns you before you save.
 - **Test without the radio:** **Shift+Click** = single · **Shift+Ctrl+Click** = double · **Shift+Alt+Click** = triple · **Shift+Ctrl+Alt+Click** = long press.
 
@@ -182,7 +181,7 @@ If a remote Maestro "does nothing," this is almost always why. See [[WCB Network
 
 - **HCR** and **MP3** actions use a **global destination** (set once in **Config → Audio**), so every HCR/MP3 action shares one wiring. HCR functions (emotions, muse, WAV playback, volume, override) are in [[Actions Reference]]. Audio setup in depth: [[WLED and HCR Audio]].
 - **WLED** actions are different — they route through a **per‑id destination table** (Config → **WLED Lighting**), up to **4 slots**. Each slot pairs a WLED **id (1–9)** — the id your `;L<id>,VERB` actions address — with either a **Local** aux serial port (**S3/S4/S5**) or a **Remote WCB** (the command is forwarded over ESP‑NOW). WLED wants **115200 baud**, which only **S3** (the hardware UART) drives reliably. See [[WLED and HCR Audio]].
-- **WCB Network** (Config → WCB Network) sets the ESP‑NOW credentials, the **mesh WiFi channel** (1–13), and this controller's device ID. The channel **must match every other WCB on the mesh** — the ESP32 has one radio, so a mismatch leaves this RC silently unreachable. The RC always claims device ID **20**. **Network changes (credentials, channel, device ID) need a reboot** to take effect. See [[WCB Network]].
+- **WCB Network** (Config → WCB Network) sets the ESP‑NOW credentials, the **mesh WiFi channel** (1–11), and this controller's device ID. The channel **must match every other WCB on the mesh** — the ESP32 has one radio, so a mismatch leaves this RC silently unreachable. The RC always claims device ID **20**. **Network changes (credentials, channel, device ID) need a reboot** to take effect. See [[WCB Network]].
 
 ![Config → Audio — the global HCR destination and transport every HCR action shares](images/settings_hcr.png)
 

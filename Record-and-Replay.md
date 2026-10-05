@@ -111,16 +111,16 @@ All record/replay CLI commands are `?REC` sub‑commands (see [[CLI Commands]] a
 |---|---|
 | `?REC,START` | Start recording |
 | `?REC,STOP` | Abort recording **or** an in‑progress replay |
-| `?REC,PLAY[,name]` | Load `name` (if given) and replay |
+| `?REC,PLAY[,name]` | Load `name` (if given) and replay; answers `busy`, not "not found", while the recorder is in use |
 | `?REC,SAVE[,name]` | Save the current take; blank name auto‑names `rec_N` |
-| `?REC,LOAD,name` | Load a clip into the buffer |
+| `?REC,LOAD,name` | Load a clip into the buffer; answers `busy` while the recorder is in use |
 | `?REC,LS` | List clips (emits a `[CLIPFS]` storage line, then `[CLIPLIST]` / `[CLIPITEM]` lines) |
 | `?REC,RM,name` | Delete a clip |
 | `?REC,RENAME,from,to` | Rename a clip (emits `[CLIPUL:RENAME,OK|ERR]`) |
-| `?REC,CLEAR` | Clear the in‑RAM buffer |
+| `?REC,CLEAR` | Clear the in‑RAM buffer — idle only; otherwise answers `busy` and clears nothing |
 | `?REC` or `?REC,INFO` | Print state, event count, duration, and drops |
 
-The timeline editor uses additional transport verbs: `EDITLOAD`, `EDITBEGIN`, `EDITEV`, `EDITEND`, and `EDITCANCEL`.
+The timeline editor uses additional transport verbs: `EDITLOAD`, `EDITBEGIN`, `EDITEV`, `EDITEND`, and `EDITCANCEL`. `EDITBEGIN,<mode>` gives the uploaded clip its recording mode (1–3), and `EDITCANCEL` discards a half‑finished upload and empties the buffer.
 
 **Typical CLI record/replay session:**
 
@@ -158,9 +158,9 @@ Click **📈** on a clip row to open the SVG timeline editor. It:
 1. **Downloads** the clip from the board (`?REC,EDITLOAD`, streamed as tagged JSON lines).
 2. Shows one draggable‑keyframe polyline per Maestro `(slot, ch)`, HCR‑volume curves, and an **Actions** row.
 3. Lets you add / select / delete / drag keyframes, add and edit actions, apply **easing** (which inserts denser synthesized keyframes — the firmware only ever linearly interpolates), **Smooth**, **Undo** (Ctrl+Z), and zoom / **Fit**.
-4. **Uploads** the edited clip back (`?REC,EDITBEGIN` → indexed, idempotent `?REC,EDITEV` per event → `?REC,EDITEND`, which re‑sorts events by time and saves).
+4. **Uploads** the edited clip back (`?REC,EDITBEGIN,<mode>` → indexed, idempotent `?REC,EDITEV` per event → `?REC,EDITEND`, which re‑sorts events by time and saves). The clip keeps its own recording mode.
 
-> ⚠️ Editing is best over **Direct USB**. Download and upload run in the main loop and block SBUS/heartbeat servicing for their duration, so over the WCB bridge the firmware **refuses clips larger than 3000 events** — connect over USB to edit those.
+> ⚠️ Editing is best over **Direct USB**. Over the WCB bridge the editor downloads a clip in slices of 48 events (400 over USB), so a big clip is slow but works. Only the old whole‑clip download — which the editor falls back to on firmware without sliced downloads — is refused across the bridge for clips larger than **3000 events**, because streaming one in a go would hold up SBUS and mesh servicing; connect over USB to edit those.
 
 ---
 
