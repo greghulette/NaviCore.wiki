@@ -110,6 +110,8 @@ At power‑up the board prints its board profile, SBUS layout, WCB join status, 
 
 On WCB HW 3.2 both SBUS IN and OUT share one full‑duplex UART (UART1 / Serial1): RX on GPIO5, TX on GPIO4, 100k 8E2 inverted. That frees UART0 to serve as the hardware S3 aux port. (On the NaviCore v2 profile the same shared‑UART layout applies with SBUS RX/TX on GPIO4/GPIO5.)
 
+After a software restart (a REBOOT, a firmware update, a save that restarts the board) the ESP32's own `ESP-ROM:…` lines no longer appear above `=== NaviCore ===`: NaviCore switches them off, because they went out S3 into whatever device is wired there. The `Reset reason:` line still says why the board restarted, and a power‑up still shows them.
+
 If you see `[WCB] ERROR: wcb->begin() failed — check WCB Network settings in GUI`, check your [[WCB Network]] settings.
 
 ---

@@ -59,8 +59,8 @@ Each HCR action carries a **function**, an **emotion/audio channel**, and a **tr
 | fn | Function | chan | track/value |
 |----|----------|------|-------------|
 | 2 | SetEmotion | 0–3 emotion | level 0–99 |
-| 3 | Trigger | 0–3 emotion | level 0–99 |
-| 4 | Stimulate | 0–3 emotion | level 0–99 |
+| 3 | Trigger | 0–3 emotion | level 0 = Moderate, 1 = Strong (a saved 2–99 is sent as Strong) |
+| 4 | Stimulate | 0–3 emotion | level 0 = Moderate, 1 = Strong (a saved 2–99 is sent as Strong) |
 | 5 | Overload | — | — |
 | 6 | Muse (one shot) | — | — |
 | 7 | Muse gap (auto interval) | min gap 0–99 s | max gap 0–99 s |

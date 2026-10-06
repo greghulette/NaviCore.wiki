@@ -71,7 +71,7 @@ Most "one WCB acts different from the others" problems trace to **old WCB firmwa
 ## WLED doesn't light up
 
 - WLED rides NaviCore's per‑id routing table (buttons/switches fire a `;L<id>,<verb>` command). Check the slot in **Config → WLED**: it needs the right **WLED id (1–9)** and a valid destination.
-- **Local WLED:** the slot's transport is a local aux port (**S3/S4/S5**). WLED wants **115200** baud, which only **S3 (hardware UART0)** drives reliably — S4/S5 are bit‑banged SoftwareSerial. Put a local WLED on **S3** and set that port to 115200 in Config → Aux Serial.
+- **Local WLED:** the slot's transport is a local aux port (**S3/S4/S5**). WLED wants **115200** baud, which only **S3 (hardware UART0)** handles reliably — S4/S5 receive in software (SoftwareSerial) and stay ≤ 57600. Put a local WLED on **S3** and set that port to 115200 in Config → Aux Serial.
 - **Remote WLED:** the slot targets a **WCB ID 1–20**; that WCB must have its own WLED configured. NaviCore forwards the full `;L<id>,…` string to it.
 - A bare `;L,` command acts on this board's **lowest‑id local WLED**; if none is configured it's a no‑op. Confirm the id in your action matches a configured slot.
 - See [[WLED and HCR Audio]].

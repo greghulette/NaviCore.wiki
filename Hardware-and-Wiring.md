@@ -16,8 +16,8 @@ Pins are runtime globals set by the firmware's `applyBoardProfile()` at boot fro
 | **SBUS OUT** (passthrough) | Serial1 / UART1 TX | **GPIO5** | **GPIO4** | Re‑emits the received frame. Shares UART1 TX with SBUS IN. |
 | **Local Maestro** | Serial2 / UART2 | TX **GPIO6**, RX **GPIO7** | TX **GPIO6**, RX **GPIO7** | Pololu Maestro command bus. Default 115200 baud. RX optional. |
 | **Aux serial S3** | Serial0 / UART0 (**hardware**) | TX **GPIO8**, RX **GPIO9** | TX **GPIO15**, RX **GPIO16** | Hardware UART — up to **115200** (e.g. WLED). v2 silkscreen "Serial 1" / WCB "Serial 3". |
-| **Aux serial S4** | SoftwareSerial | TX **GPIO10**, RX **GPIO21** | TX **GPIO17**, RX **GPIO18** | Bit‑banged, **≤57600** baud. v2 "Serial 2" / WCB "Serial 4". |
-| **Aux serial S5** | SoftwareSerial | TX **GPIO38**, RX **GPIO47** | TX **GPIO9**, RX **GPIO10** | Bit‑banged, **≤57600** baud. v2 "Serial 3" / WCB "Serial 5". |
+| **Aux serial S4** | SoftwareSerial RX + RMT TX | TX **GPIO10**, RX **GPIO21** | TX **GPIO17**, RX **GPIO18** | Receives in software, so **≤57600** baud. v2 "Serial 2" / WCB "Serial 4". |
+| **Aux serial S5** | SoftwareSerial RX + RMT TX | TX **GPIO38**, RX **GPIO47** | TX **GPIO9**, RX **GPIO10** | Receives in software, so **≤57600** baud. v2 "Serial 3" / WCB "Serial 5". |
 | **Status LED** | onboard NeoPixel | **GPIO48** | **GPIO48** | Boot/run indicator. Same pin on both boards. |
 | **USB (debug + config tool)** | native USB‑CDC | USB‑C | USB‑C | No UART consumed. 115200. |
 
@@ -29,7 +29,7 @@ The ESP32‑S3 has only three hardware UARTs (UART0/1/2). With the debug console
 - **UART2 / Serial2 → local Maestro**.
 - **UART0 / Serial0 → aux port S3** — freed up because SBUS IN and OUT now share UART1.
 
-That leaves only **S4 and S5** to be bit‑banged as SoftwareSerial (which is why they're capped at ~57600 baud). **S3 is a real hardware UART**, so it can run up to 115200 — the rate a WLED controller wants.
+That leaves **S4 and S5** without a UART: they **receive** in software (SoftwareSerial — which is why they're capped at ~57600 baud) and **transmit** through the ESP32‑S3's RMT peripheral, which clocks every bit itself, so what they send is exact even under load. **S3 is a real hardware UART**, so it can run up to 115200 — the rate a WLED controller wants.
 
 ---
 
@@ -63,7 +63,7 @@ Three general‑purpose serial ports for:
 - a **WLED** controller (115200 baud),
 - or any device you drive with raw **Serial** actions.
 
-**S3 is a hardware UART** (up to 115200); **S4 and S5 are SoftwareSerial** (keep ≤57600). All three are valid targets for a **Serial** action (`S3` / `S4` / `S5`) and as the destination for HCR, MP3, and WLED. Wire NaviCore **TX → device RX**, share **GND**, and set the matching baud in **Config → Aux Serial**. One port = one device = one baud.
+**S3 is a hardware UART** (up to 115200); **S4 and S5 receive in software** (keep ≤57600). All three are valid targets for a **Serial** action (`S3` / `S4` / `S5`) and as the destination for HCR, MP3, and WLED. Wire NaviCore **TX → device RX**, share **GND**, and set the matching baud in **Config → Aux Serial**. One port = one device = one baud.
 
 > 🚀 **WLED wants 115200**, which only **S3** (hardware UART0) drives reliably — put a WLED controller on S3, not S4/S5.
 

@@ -32,7 +32,7 @@ NaviCore holds **4** WLED slots (`RC_NUM_WLED = 4`) even though ids **1–9** ar
 | **Local port** | `S3` / `S4` / `S5` | A WLED wired to one of this board's aux serial ports |
 | **Remote WCB** | `1`–`20` | A WLED hosted on another board; the `;L` string is forwarded over ESP‑NOW |
 
-> ⚠️ **Baud caveat.** WLED wants **115200 baud**, but only **S3** (hardware UART0) is reliable that fast. **S4/S5** are bit‑banged `SoftwareSerial` and should stay **≤ 57600**, so a WLED on those ports may be unreliable at high rates. Baud belongs to the **port**, not the slot — set it in the **Baud Rates** tab.
+> ⚠️ **Baud caveat.** WLED wants **115200 baud**, but only **S3** (hardware UART0) is reliable that fast. **S4/S5** receive in software (`SoftwareSerial`) and should stay **≤ 57600**, so put a WLED on S3. Baud belongs to the **port**, not the slot — set it in the **Baud Rates** tab.
 
 ### Authoring a WLED action
 
@@ -84,8 +84,8 @@ An HCR action carries a **function** (`fn`), a **channel** (`chan` — an emotio
 | fn | Function | chan | track / value |
 |----|----------|------|----------------|
 | 2 | SetEmotion | emotion 0–3 | level 0–99 |
-| 3 | Trigger | emotion 0–3 | level 0–99 |
-| 4 | Stimulate | emotion 0–3 | level 0–99 |
+| 3 | Trigger | emotion 0–3 | level 0 = Moderate, 1 = Strong |
+| 4 | Stimulate | emotion 0–3 | level 0 = Moderate, 1 = Strong |
 | 5 | Overload | — | — |
 | 6 | Muse (one shot) | — | — |
 | 7 | Muse gap | min gap 0–99 s | max gap 0–99 s |
@@ -122,7 +122,7 @@ Fades (fn **12** = Fade In, fn **15** = Fade Out) are **non‑blocking**: NaviCo
 ### Per‑channel volume (SetVolume / Volume Up / Volume Down)
 
 - **SetVolume** (fn 17) sets an **absolute** level `0–99` on `V`, `A`, `B`, or **All**.
-- **Volume Up / Down** (fn 18/19) nudge **relative** by `step` (blank or `0` = default **5**), clamped `0–99`. With `chan 0 = All` they step V+A+B together; with `chan 1/2/3` NaviCore reads the shadow for that one channel, adds the step, clamps, and emits a single absolute SetVolume.
+- **Volume Up / Down** (fn 18/19) nudge **relative** by `step` (blank or `0` = default **5**), clamped `0–100` (the same as a WCB's `;H,VOLUP`). With `chan 0 = All` they step V+A+B together; with `chan 1/2/3` NaviCore reads the shadow for that one channel, adds the step, clamps, and emits a single absolute SetVolume.
 
 > **No volume readback.** HCR has no way to *report* its current volume, so relative steps and Fade In's start level rely on a per‑channel **shadow** that seeds to **50** and becomes exact only after the first SetVolume on that transport. A relative nudge right after boot assumes 50.
 
@@ -148,7 +148,7 @@ This editor is kept for backward compatibility; new HCR (and MP3) actions are me
 - Only **4** WLED controllers can be configured at once, even though ids 1–9 are addressable.
 - A **remote** WLED must have its id set in **two** places (NaviCore's WLED tab **and** the remote WCB's own config).
 - A bare `;L,VERB` (id 0) only drives a **local** WLED — it can't be forwarded to a remote WCB.
-- WLED at **115200** is reliable only on **S3**; S4/S5 (`SoftwareSerial`) should stay **≤ 57600**.
+- WLED at **115200** is reliable only on **S3**; S4/S5 receive in software (`SoftwareSerial`) and should stay **≤ 57600**.
 - HCR **fades touch A and B only**; the Vocalizer channel V is never faded. Fade **seconds = 0 = instant**, not a fade.
 - A **local** HCR fade only runs on a local serial destination; a WCB destination (or moving to one mid‑fade) cancels the local ramp — the remote WCB runs its own.
 - The fn 18/19 volume‑channel encoding (`0 = All`) **deliberately differs** from the fn 14/16/17 audio enum (`0 = V, 3 = All`).
