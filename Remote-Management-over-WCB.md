@@ -20,7 +20,7 @@ This page is the end‑to‑end walkthrough. For the credential details see [[WC
 
 ## One‑time setup
 
-1. **Put the controller on the WCB network.** In [[Config Tool Guide]] over **direct USB**, open **Config → WCB Network** and set the MAC octets, password, quantity, and **WiFi channel** (`1`-`11`) to match your system — every field must match every other WCB on the mesh. Read them off a known‑good WCB with `?WCBM` / `?WCBP` / `?WCBQ` / `?WCBCH`. Leave **Device ID = 20**. Save and **reboot** the controller (WCB credentials only take effect at boot).
+1. **Put the controller on the WCB network.** In [[Config Tool Guide]] over **direct USB**, open **Config → WCB Network** and set the MAC octets, password, quantity, **WiFi channel** (`1`-`11`, or `12`-`13` with a **Region** that allows them) and **Region** to match your system — every field must match every other WCB on the mesh. Read them off a known‑good WCB with `?WCBM` / `?WCBP` / `?WCBQ` / `?WCBCH` / `?REGION`. Leave **Device ID = 20**. Save and **reboot** the controller (WCB credentials only take effect at boot).
 2. **Confirm it's online.** From any WCB's USB serial, or the config tool's WCB Status panel, the controller should show up as board **20** online.
 
 ---

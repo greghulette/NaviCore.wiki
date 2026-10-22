@@ -86,8 +86,22 @@ Most "one WCB acts different from the others" problems trace to **old WCB firmwa
 ## WCB peers show offline
 
 - Run `#L11` (or the tool's WCB Status panel). If peers are `dn`, check that **MAC octets, password, and quantity** match the rest of your system (`?WCBM` / `?WCBP` / `?WCBQ` on a known‑good WCB).
+- **A board on another channel** hears nothing and nobody hears it. With channel sync on (the default), NaviCore — leading its group — searches the other channels for a board it misses and brings the groups together; `?CHSYNC` shows the leader, the missing board and the search count, and `?CHSYNC,SEARCH` looks again now. A WCB on firmware without channel sync has to be moved by hand (`?WCBCH` on it, then reboot). See [[WCB Network]].
+- **Channels 12–13** need the same **Region** on NaviCore and on every WCB (`?REGION`).
 - **WCB network changes need a reboot** — save, then `REBOOT` (or power‑cycle).
 - Orange status LED at boot = WCB init failed; re‑check the credentials.
+
+## Boot log: `[CHSYNC] *** The saved mesh channel is 12, but this boot runs on channel 1`
+
+The saved channel is outside the region — the region is `01` (or a 1–11 country) and the channel 12 or 13, after a region was changed back or a config came from a droid in another region. NaviCore runs on channel 1 for that boot and **keeps the saved channel**: set the region every board on the mesh uses (**Config → WCB Network → Region**), Save over direct USB, and reboot.
+
+## NaviCore restarted by itself after `[CHSYNC] the mesh moved to channel …`
+
+Expected. The mesh moved — a WCB joined a WiFi network on another channel, a search brought two groups together, or someone ran `?CHSYNC,MOVE` — and NaviCore's own access point can only change channel by coming up again. Phones and laptops on the droid's WiFi lose it for a few seconds and find it on the new channel. With the droid's WiFi off, NaviCore follows live with no restart.
+
+## Intellex asks for "this droid's access token"
+
+NaviCore has an access token set (the boot line says `(login token: set)`), so an app connecting over the droid's WiFi must sign in first. Enter the token in Intellex; it remembers it for this droid. If Intellex says the board **refused** the saved token, it was wrong or has changed — enter it again. Forgotten it? Set a new one, or blank it, over **direct USB** (see [[Config Tool Guide]]) — a save Via WCB can't change it.
 
 ## "Via WCB" can't flash firmware
 
@@ -99,7 +113,7 @@ Most "one WCB acts different from the others" problems trace to **old WCB firmwa
 
 ## Recover a bad config / start fresh
 
-- **Config → Restore Defaults** (direct USB), or send `RESET_DEFAULTS`, puts the config back to factory defaults — everything except the network identity (WCB Network settings and profiles, board type, WiFi settings), so the droid stays on its mesh. It changes the live config only: **Save** afterwards to write it to `/config.json` on the LittleFS partition.
+- **Config → Restore Defaults** (direct USB), or send `RESET_DEFAULTS`, puts the config back to factory defaults — everything except the network identity (WCB Network settings and profiles, board type, WiFi settings and access token), so the droid stays on its mesh. Channel sync goes back to on. It changes the live config only: **Save** afterwards to write it to `/config.json` on the LittleFS partition.
 - For a deeper reset (stale OTA/NVS state or partition trouble), use the flasher's **⚠ Full Wipe & Flash**, which erases NVS (learned mesh peers) + OTA data and rewrites the firmware. Note it does **not** erase the LittleFS config partition, the command library or recorded clips, so follow it with **Restore Defaults** and a **Save** if you also want to reset the saved config. See [[Flashing the Firmware]].
 
 ---

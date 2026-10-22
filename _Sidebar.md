@@ -19,7 +19,7 @@
 - [[Record and Replay]]
 - [[Cheat Sheet]]
 - [[Configuration Schema]]
-- [[WCB Network]]
+- [[WCB Network]] — region, [channel sync](WCB-Network#channel-sync)
 - [[Remote Management over WCB]]
 - [[Serial JSON Protocol]]
 - [[CLI Commands]]

@@ -13,6 +13,9 @@ Quick definitions for the jargon scattered across this wiki.
 | **ESP‑NOW** | Espressif's connectionless peer‑to‑peer radio protocol (no Wi‑Fi router/AP). How NaviCore reaches remote WCBs and Maestros, and how **Via WCB** works. 250‑byte packet limit (hence fragmentation). |
 | **ETM** | **Ensured Transmission Mode** — the WCB network's ACK'd/reliable unicast layer over ESP‑NOW. NaviCore's `wcb->send()` rides it. |
 | **Via WCB** | Managing the controller *wirelessly* by relaying config‑tool traffic through a USB‑tethered WCB. See [[Remote Management over WCB]]. |
+| **Channel sync** | Keeps the whole mesh on one radio channel: the best device present leads (NaviCore, unless a WCB is joined to a WiFi network), everyone moves with it, and a leader that misses a board searches the other channels for it. See [[WCB Network]]. |
+| **Region** | The WiFi country NaviCore and every WCB run under. `01` (the default) allows channels 1–11; a country code that allows them opens 12–13. |
+| **Access token** | The login for NaviCore's own WiFi console (`wifiToken`). An app on the droid's WiFi signs in with it before anything it sends runs; Intellex does it for you. See [[Config Tool Guide]]. |
 | **Special‑peer slot / Device ID 20** | The WCB network slot a non‑WCB device (like NaviCore) claims. By convention NaviCore is always **ID 20**, leaving 1–19 for real WCBs. |
 | **Maestro** | A **Pololu Maestro** servo controller. NaviCore drives one locally (wired) and others remotely (over ESP‑NOW). See [[Maestro Setup]]. |
 | **Pololu protocol** | The Maestro command framing that includes a **device number**, so multiple Maestros can share one bus and only the addressed one responds. NaviCore always uses it (never "compact"). |

@@ -110,9 +110,24 @@ While the wizard is open, **all action dispatch is muted** (so nothing fires whi
 
 - **Refresh** re‑reads the config from the board (`GET_CONFIG`). With unsaved edits it asks first, because the board's copy replaces them.
 - **Save to Board** writes it (`SET_CONFIG`) and persists it as `/config.json` on the board's LittleFS partition. The board replies with an ACK; the tool waits for it and warns if no ACK arrives (see [[Troubleshooting]]).
-- Baud changes apply **live** on save — no reboot. **WCB Network** changes need a **reboot** to take effect, and can only be written over a **direct USB** connection — over Via WCB the tool strips those transport fields from the save and shows a terminal warning (changing them would break the very bridge you're on).
-- **Restore Defaults** (direct USB only) puts the board's live config back to factory defaults — except its network identity: the WCB Network settings and saved profiles, the board type, and the WiFi settings are kept, so the droid stays on its mesh. The defaults take effect at once (baud rates, SBUS‑OUT, easing) but only in RAM: **Save** to store them in `/config.json` — until then a reboot brings back the saved config.
+- Baud changes apply **live** on save — no reboot. **WCB Network** changes (region included) need a **reboot** to take effect, and can only be written over a **direct USB** connection — over Via WCB the tool strips those transport fields from the save and shows a terminal warning (changing them would break the very bridge you're on). **Channel Sync** on that tab is the exception: it applies on Save, live, over either transport (see [[WCB Network]]).
+- **Restore Defaults** (direct USB only) puts the board's live config back to factory defaults — except its network identity: the WCB Network settings and saved profiles, the board type, and the WiFi settings (access token included) are kept, so the droid stays on its mesh. Channel Sync goes back to on. The defaults take effect at once (baud rates, SBUS‑OUT, easing) but only in RAM: **Save** to store them in `/config.json` — until then a reboot brings back the saved config.
 - Config is also import/exportable for backup and sharing.
+
+---
+
+## The access token (droid WiFi)
+
+If you have turned on NaviCore's own WiFi access point — experimental and off by default, for desktop apps such as **Intellex** — its settings, beside the access point's name and password, include an **access token**: the login for NaviCore's WiFi console. With a token set, an app that connects over the droid's WiFi is sent nothing, and nothing it sends runs, until it signs in with the token. **Intellex asks you for it once** and signs in for you from then on.
+
+- **8–32 characters:** letters, digits and punctuation, with no spaces and none of `,` `^` `;` `?` `"` `\`. The field is masked (👁 shows it). A token the board would refuse turns the note under it red and is not applied — the old one stays.
+- **Blank = no token.** Anyone who joins the droid's WiFi can then use it; the access point's password is the only lock.
+- **Applies on Save, at once,** to connections opened after it — no reboot. An app already signed in stays signed in.
+- **Set it over direct USB, or over the droid's WiFi.** NaviCore never sends its token over the mesh: Via WCB the field is disabled, and a config loaded Via WCB — or a backup taken that way — carries no token, so restoring it leaves the board's token as it is.
+- **Never printed.** The console's boot line says only `(login token: set)` or `(login token: none)`.
+- **USB never needs it.** The token guards WiFi connections only.
+
+The sign-in is the same one the WCB boards and the management relay use (the WCB wiki's **WiFi** page has the protocol). Forgotten the token? Connect over USB and set a new one, or blank it.
 
 ---
 

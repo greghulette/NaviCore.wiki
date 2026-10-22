@@ -3,7 +3,7 @@
 Besides the [[Serial JSON Protocol]], the firmware accepts plain-text commands on the USB serial console — type them in any serial terminal at 115200 baud, one per line, and press Enter. There are two families:
 
 - **`#Lxx` diagnostics** — quick read-outs for SBUS and WCB health without the config tool.
-- **`?`-prefixed commands** — record & replay control, direct Maestro drive and 2-way queries, forgetting learned WCB peers, and firmware OTA.
+- **`?`-prefixed commands** — record & replay control, direct Maestro drive and 2-way queries, forgetting learned WCB peers, channel sync, and firmware OTA.
 
 Both families run through the same command handler, so the exact same lines also work from the config tool's remote terminal over the [[WCB Network]] — see [[Remote Management over WCB]]. A relayed line longer than 199 characters is dropped (the board logs it on its USB console), never run cut short. The `#Lxx` table below is not the whole CLI surface; the `?` commands are documented further down.
 
@@ -19,7 +19,7 @@ Type the command and press Enter.
 | `#L02` | Restart the board. |
 | `#L09` | **SBUS state dump** — detected variant (16/24‑ch), frame count, fps, age, lost/failsafe flags, and the first 24 channel values. |
 | `#L10` | Toggle **1 Hz live SBUS dump** on/off (repeats `#L09` once a second). |
-| `#L11` | **WCB status** — this board's device ID, system quantity, and an up/down list of every known WCB. Peers auto‑discovered beyond the configured quantity are flagged with a trailing `*` (the output prints the legend `(* = auto-discovered beyond quantity)`). |
+| `#L11` | **WCB status** — this board's device ID, system quantity, and an up/down list of every known WCB. Peers auto‑discovered beyond the configured quantity are flagged with a trailing `*` (the output prints the legend `(* = auto-discovered beyond quantity)`). Ends with the channel‑sync status, the same block `?CHSYNC` prints. |
 | `#L12` | **RC state** — current mode, decoded matrix button, and raw matrix value. |
 | `#L13` | **Raw SBUS frame hex dump** — every byte with header/flags/footer annotated (shows whether CH17–24 carry data on an SBUS‑24 link). |
 | `#L20` | **HCR test on S3** (GPIO15) — sends `SetEmotion(Happy,80)` straight to the port, bypassing config + button mapping. |
@@ -87,6 +87,22 @@ The WCB mesh auto‑learns peers that advertise themselves. These commands remov
 | `?FORGET,ALL` | Forget every learned (auto‑joined) peer. |
 
 A malformed id prints the usage hint `[WCB] usage: ?FORGET,<id 1-20>  or  ?FORGET,ALL`.
+
+### `?CHSYNC` — channel sync
+
+Channel sync keeps the whole mesh on one radio channel, with NaviCore leading. See [[WCB Network]].
+
+| Command | Does |
+|---------|------|
+| `?CHSYNC` | Status — channel, region and its top channel, this board's rank (0), the leader, a missing board, the search count — ending in a `[CHSYNC:…]` line for tools. |
+| `?CHSYNC,SEARCH` | Search the other channels once, when the board is quiet — only if NaviCore leads its group. If it can't, it says why. |
+| `?CHSYNC,MOVE,<ch>` | Move the whole mesh to channel `<ch>`. A refusal prints `[CHSYNC] move refused: <why>`. |
+
+Turning channel sync on or off, and the region, are config settings (**Config → WCB Network**), not commands.
+
+### `?AUTH` — WiFi sign-in
+
+`?AUTH,<token>` signs an app in over the droid's WiFi when an access token is set (see [[Config Tool Guide]]). Intellex sends it for you. Typed on USB or relayed over the mesh it does nothing — there is nothing to sign in to.
 
 ### `?OTA` — firmware over‑the‑air
 

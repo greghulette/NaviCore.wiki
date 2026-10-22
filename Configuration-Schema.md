@@ -32,6 +32,7 @@ This is the full structure of NaviCore's configuration object — the `data` pay
   "wledSlots":  [ … ],          // per-id WLED routing table
   "auxBaud":    { … },          // S3 / S4 / S5 / local-Maestro baud
   "smoothProfiles": [ … ],      // 6 named Maestro speed/accel easing profiles
+  "chanSync": true,             // channel sync: lead the mesh's channel, follow a move, search for a missing board; applies live
   "wcbNetwork": { … }           // ESP-NOW credentials
 }
 ```
@@ -194,18 +195,23 @@ Used inside `mappings` tiers (`t1/t2/t3`) and switch positions (`p0/p1/p2`). Eve
   "password": "yourpw",
   "quantity": 4,
   "deviceId": 20,               // RC special-peer slot; leave at 20
-  "channel": 1                  // ESP-NOW mesh WiFi channel 1-11 (must match every WCB; out of range reads as 1); reboot to apply
+  "channel": 1,                 // ESP-NOW mesh WiFi channel 1-13 (must match every WCB; out of range reads as 1); reboot to apply.
+                                //   12-13 only under a region that allows them: otherwise channel 1 for that boot, saved value kept.
+                                //   Channel sync rewrites it when the mesh moves
+  "region": "01"                // WiFi country: "01" (world-safe, channels 1-11) or a country code; must match every WCB; reboot to apply
 },
 
 "wcbProfiles": [                // ≤6 saved mesh identities the tool switches between (Dev/In-droid/…)
   { "name": "Dev", "macOct2": 0, "macOct3": 0, "password": "…",
     "quantity": 4, "deviceId": 20, "channel": 1 }
-]                               // inert storage; loading one just fills wcbNetwork. See [[WCB Network]]
+]                               // inert storage; loading one just fills wcbNetwork (not its region). See [[WCB Network]]
 ```
+
+`wifiToken` is the droid-WiFi access token (`""` = none; 8–32 printable characters, none of space `,` `^` `;` `?` `"` `\`) — see [[Config Tool Guide]]. An invalid one is ignored and the stored token kept. It applies live, to connections opened after the save, and is never printed. It's in `GET_CONFIG` over USB or a signed-in WiFi connection only: the copy sent over the mesh leaves it out.
 
 Each audio destination can also be `{ "transport": "off" }` — disabled, so its actions are skipped. A destination sent as `null` or `{}` reads as off too.
 
-> ⚠️ Over the **Via WCB** bridge the firmware ignores incoming `wcbNetwork.deviceId` / `macOct2` / `macOct3` / `password` / `quantity` / `channel`, and the WiFi fields `wifiEnabled` / `wifiSsid` / `wifiPassword` — changing the transport you're riding on would cut you off. Edit those over **direct USB**. See [[WCB Network]].
+> ⚠️ Over the **Via WCB** bridge the firmware ignores incoming `wcbNetwork.deviceId` / `macOct2` / `macOct3` / `password` / `quantity` / `channel` / `region`, and the WiFi fields `wifiEnabled` / `wifiSsid` / `wifiPassword` / `wifiToken` — changing the transport you're riding on would cut you off. Edit those over **direct USB**. `chanSync` does travel over the bridge. See [[WCB Network]].
 
 ---
 

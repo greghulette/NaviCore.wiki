@@ -29,7 +29,7 @@
 | [[Flashing the Firmware]] | In‑browser flasher, ESP Flasher Companion, Arduino IDE, CI builds, versioning |
 | [[Transmitter Setup]] | X18 / X20 / Twin X‑Lite, channel map, loading the model file |
 | [[Connecting]] | Connect the config tool — USB, or via a WCB (port shared across tabs) |
-| [[Config Tool Guide]] | The live monitor, buttons/switches/knobs, modes, multi‑tap, calibration, save/load |
+| [[Config Tool Guide]] | The live monitor, buttons/switches/knobs, modes, multi‑tap, calibration, save/load, the droid‑WiFi access token |
 | [[Action Editor and Command Library]] | The command-first action editor and the command library |
 | [[Maestro Setup]] | Pololu Control Center, device numbers, local vs remote, wiring |
 | [[Actions Reference]] | WCB, Maestro, HCR, MP3, WLED, Serial — every action type and its parameters |
@@ -37,10 +37,10 @@
 | [[Record and Replay]] | Record control sequences to clips and play them back |
 | [[Cheat Sheet]] | Printable / interactive control reference; share it to a phone |
 | [[Configuration Schema]] | The full config JSON shape — for export/backup/scripting |
-| [[WCB Network]] | ESP‑NOW credentials, device IDs, remote Maestros, "Via WCB" |
+| [[WCB Network]] | ESP‑NOW credentials, region and channels 12–13, channel sync (NaviCore leads), device IDs, remote Maestros, "Via WCB" |
 | [[Remote Management over WCB]] | Manage the controller wirelessly through a tethered WCB |
 | [[Serial JSON Protocol]] | Full USB command table for tooling / scripting |
-| [[CLI Commands]] | `#Lxx` serial debug commands |
+| [[CLI Commands]] | `#Lxx` serial debug commands, and the `?` commands (`?CHSYNC` among them) |
 | [[Failsafe and Signal Loss]] | What the droid does when the radio link drops |
 | [[Glossary]] | WCB, SBUS, ESP‑NOW, ETM, HCR, Maestro, NVS… defined |
 | [[Troubleshooting]] | No SBUS, port won't connect, save NACKs, HCR silent, Via‑WCB issues |
